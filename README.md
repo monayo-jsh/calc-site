@@ -2,6 +2,8 @@
 
 브라우저에서 실행되는 계산기 모음입니다. 현재 퍼센트 계산기를 제공합니다. 정적 파일은 `public/`에 두며, Cloudflare Workers Static Assets로 배포합니다.
 
+현재 공개 주소: https://calc-site.monayo-jsh.workers.dev/
+
 ## 로컬 확인
 
 ```sh
