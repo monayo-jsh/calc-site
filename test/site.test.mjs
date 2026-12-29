@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-const origin = 'https://tools.monayo.app';
+const origin = 'https://monayo.app';
 const paths = ['/', '/percentage/', '/salary/', '/privacy/'];
 
 test('공개 페이지와 사이트맵 경로가 일치한다', async () => {

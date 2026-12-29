@@ -1,6 +1,6 @@
-# tools.monayo.app
+# monayo.app
 
-Cloudflare Workers Static Assets로 배포하는 정적 도구 모음입니다. 현재 공개 주소는 [tools.monayo.app](https://tools.monayo.app/)이며, Cloudflare 대시보드에서 `calc-site` Worker에 연결되어 있습니다. `main` 브랜치가 Git 배포에 연결되어 있습니다.
+Cloudflare Workers Static Assets로 배포하는 정적 도구 모음입니다. 포털은 [monayo.app](https://monayo.app/)에서 제공하며, 기존 [tools.monayo.app](https://tools.monayo.app/)도 같은 Worker로 유지합니다., Cloudflare 대시보드에서 `calc-site` Worker에 연결되어 있습니다. `main` 브랜치가 Git 배포에 연결되어 있습니다.
 
 ## 경로 구조
 
@@ -33,7 +33,7 @@ npx wrangler dev
 Google AdSense 게시자 ID `ca-pub-7500358538136546`의 확인 메타태그와 스크립트를 공개 HTML 페이지에 적용했습니다. 제공된 판매자 행은 `public/ads.txt`에서 제공합니다. 사이트 추가 및 심사 상태는 AdSense에서 확인합니다.
 
 1. AdSense의 **Sites**에서 사이트를 추가하고 검토를 요청합니다.
-2. [ads.txt](https://tools.monayo.app/ads.txt)가 제공한 판매자 행을 반환하는지 확인합니다. 루트 도메인에서 별도 `ads.txt`를 운영한다면 [서브도메인 지침](https://support.google.com/adsense/answer/9785052)도 확인합니다.
+2. [ads.txt](https://monayo.app/ads.txt)가 제공한 판매자 행을 반환하는지 확인합니다. 루트 도메인에서 별도 `ads.txt`를 운영한다면 [서브도메인 지침](https://support.google.com/adsense/answer/9785052)도 확인합니다.
 3. 대상 지역에 필요한 동의 메시지는 AdSense **Privacy & messaging**에서 설정하고 실제 광고 사용에 맞게 개인정보 안내를 검토합니다.
 4. 사이트 심사 상태를 확인합니다. 광고 노출은 AdSense 승인 상태에 따릅니다.
 
