@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="google-adsense-account" content="ca-pub-7500358538136546">
-    <meta name="description" content="대출 금액과 이자율, 기간을 입력해 매달 내는 돈과 총이자를 계산합니다. 원리금균등·원금균등·만기일시 상환을 비교하고, 여러 대출을 담아 합계와 회차별 상환표를 볼 수 있습니다.">
+    <meta name="description" content="대출 금액과 이자율, 기간을 입력해 매달 내는 돈과 총이자를 계산합니다. 원리금균등·원금균등·체증식·만기일시 상환을 비교하고, 여러 대출을 담아 합계와 회차별 상환표를 볼 수 있습니다.">
     <title>대출 이자 계산기</title>
     <link rel="canonical" href="https://monayo.app/loan/">
     <link rel="stylesheet" href="/styles.css">
@@ -33,6 +33,7 @@
             <legend>상환 방식</legend>
             <label><input name="method" type="radio" value="annuity" checked> 원리금균등</label>
             <label><input name="method" type="radio" value="principal"> 원금균등</label>
+            <label><input name="method" type="radio" value="graduated"> 체증식</label>
             <label><input name="method" type="radio" value="bullet"> 만기일시</label>
           </fieldset>
           <label>대출 금액 (원) <input name="amount" type="number" inputmode="numeric" min="100000" max="10000000000" step="1" placeholder="예: 100000000" aria-describedby="amount-preview" required><small id="amount-preview" class="amount-preview">10만원~100억원</small></label>
@@ -57,7 +58,7 @@
             <button id="loan-add" type="button">이 대출 담기</button>
           </div>
           <table class="salary-table severance-table loan-compare">
-            <caption>같은 조건의 상환 방식 비교. 만기일시에는 거치 기간을 적용하지 않습니다.</caption>
+            <caption>같은 조건의 상환 방식 비교. 만기일시에는 거치 기간을 적용하지 않습니다. 체증식은 원금을 갚는 기간이 10년 이상이고 이자율이 너무 높지 않을 때만 계산합니다.</caption>
             <thead><tr><th scope="col">방식</th><th scope="col">상환 첫 달</th><th scope="col">총이자</th></tr></thead>
             <tbody id="compare-body"></tbody>
           </table>
@@ -114,6 +115,7 @@
         <ul>
           <li><strong>원리금균등:</strong> 원금과 이자를 더해 매달 같은 금액을 냅니다. 매달 477,415원을 내고 총이자는 71,869,400원입니다. 지출이 일정해 계획을 세우기 쉽습니다.</li>
           <li><strong>원금균등:</strong> 원금을 똑같이 나눠 갚고, 이자는 남은 원금에만 붙습니다. 첫 달 611,110원에서 마지막 달 278,983원까지 줄고 총이자는 60,166,655원입니다. 처음에 내는 돈이 많은 대신 이자가 적습니다.</li>
+          <li><strong>체증식:</strong> 처음에 적게 내고 매달 조금씩 더 냅니다. 첫 달 339,726원에서 마지막 달 682,073원까지 늘고 총이자는 83,921,732원입니다. 146회차부터 원리금균등보다 많이 내며, 원금을 늦게 갚아 이자가 더 많습니다.</li>
           <li><strong>만기일시:</strong> 매달 이자만 내다가 마지막에 원금을 한꺼번에 갚습니다. 매달 333,333원을 내고 총이자는 119,999,880원입니다. 원금이 줄지 않아 이자가 가장 많습니다.</li>
         </ul>
         <h2>계산 방법</h2>
@@ -135,6 +137,7 @@
         <p>원금을 일찍 갚으면 남은 기간의 이자가 줄어듭니다. 다만 금융회사는 대출 계약일부터 3년 안에 갚을 때 중도상환수수료를 받을 수 있습니다. 3년이 지나면 다른 법령에서 허용하는 경우 같은 예외를 빼고는 받을 수 없습니다. 갚기 전에 줄어드는 이자와 수수료를 비교해 보세요.</p>
         <h2>실제 금액과 다를 수 있는 경우</h2>
         <ul>
+          <li>체증식은 한국주택금융공사 상환표 두 건(3억원 연 4.6% 40년, 2억원 연 4% 30년)을 참고해 만든 추정 계산입니다. 첫 회차 금액과 늘어나는 금액은 실제 조회 결과나 다른 상품과 다를 수 있고, 나이나 상품에 따라 고를 수 없는 경우도 있습니다.</li>
           <li>변동금리 대출은 금리가 바뀔 때마다 내는 돈도 달라집니다. 이 계산기는 처음 금리가 끝까지 같다고 봅니다.</li>
           <li>이자를 날짜 수로 계산하는 상품은 달마다 이자가 조금씩 다릅니다.</li>
           <li>이 계산기는 원 미만을 버립니다. 금융회사의 끝자리 처리 방식에 따라 적은 차이가 날 수 있습니다.</li>

@@ -1,4 +1,4 @@
-export const METHODS = { annuity: '원리금균등', principal: '원금균등', bullet: '만기일시' };
+export const METHODS = { annuity: '원리금균등', principal: '원금균등', graduated: '체증식', bullet: '만기일시' };
 
 /** 한 달 이자. 금리를 1000배 한 정수로 곱해 소수 오차 없이 원 미만을 버린다. */
 const monthlyInterest = (balance, rate) => Math.floor(balance * Math.round(rate * 1000) / 1_200_000);
@@ -14,6 +14,26 @@ function annuity(amount, rate, count) {
   };
 }
 
+/**
+ * 체증식에서 회차마다 내는 돈. 첫 회차는 31일치 이자이고 매달 같은 금액씩 늘려 만기에 다 갚는다.
+ * 한국주택금융공사 상환표 두 건(3억원 연 4.6% 480개월, 2억원 연 4% 360개월)의 2회차 금액과 증가액에서 거꾸로 구한 규칙이다.
+ * 두 표의 1회차는 첫 상환일까지의 51일치, 58일치 이자라 여기와 다르다.
+ * 둘 다 1월 1일에 시작해 31일이 고정값인지는 확인하지 못했다.
+ * 공사는 증가액의 원 미만을 버리지만, 여기서는 그 차이가 마지막 회차에 몰리지 않게 소수까지 쓴다.
+ */
+export function graduated(amount, rate, count) {
+  const start = Math.floor(amount * Math.round(rate * 1000) * 31 / 36_500_000);
+  const monthly = rate / 1200;
+  let level = 0;
+  let slope = 0;
+  for (let turn = 1, value = 1; turn <= count; turn += 1) {
+    value /= 1 + monthly;
+    level += value;
+    slope += value * (turn - 1);
+  }
+  return { start, step: (amount - start * level) / slope };
+}
+
 /** 대출 상환 일정. rate는 연 이자율(%), grace는 원금을 갚지 않고 이자만 내는 거치 기간(개월)이다. */
 export function loanSchedule({ amount, rate, months, method, grace = 0 }) {
   if (!Number.isSafeInteger(amount) || amount < 100_000 || amount > 10_000_000_000) throw new RangeError('대출 금액은 10만원부터 100억원까지 입력하세요.');
@@ -26,6 +46,9 @@ export function loanSchedule({ amount, rate, months, method, grace = 0 }) {
   const count = months - resting;
   // 이자가 없으면 두 방식이 같으므로 원금을 똑같이 나눈다.
   const plan = method === 'annuity' && rate > 0 ? annuity(amount, rate, count) : null;
+  const rising = method === 'graduated' && rate > 0 ? graduated(amount, rate, count) : null;
+  if (method === 'graduated' && count < 120) throw new RangeError('체증식은 원금을 갚는 기간이 10년(120개월) 이상일 때 계산할 수 있습니다.');
+  if (rising && rising.step <= 0) throw new RangeError('이 이자율과 기간에서는 체증식으로 계산할 수 없습니다.');
   const rows = [];
   let balance = amount;
   for (let month = 1; month <= months; month += 1) {
@@ -33,6 +56,7 @@ export function loanSchedule({ amount, rate, months, method, grace = 0 }) {
     let interest = monthlyInterest(balance, rate);
     let principal = 0;
     if (turn === count) principal = balance;
+    else if (rising && turn > 0) principal = Math.min(balance, Math.max(0, Math.floor(rising.start + rising.step * (turn - 1)) - interest));
     else if (turn > 0) principal = plan ? Math.min(plan.payment, balance - plan.balanceAfter(turn)) : Math.floor(amount / count);
     if (plan && turn > 0) interest = Math.max(0, plan.payment - principal);
     balance -= principal;
@@ -101,7 +125,7 @@ if (typeof document !== 'undefined') {
     try {
       const result = loanSchedule({ ...loan, method });
       const resting = method !== 'bullet' && loan.grace > 0;
-      const name = { annuity: '매달 내는 돈', principal: '첫 달에 내는 돈', bullet: '매달 내는 이자' }[method];
+      const name = { annuity: '매달 내는 돈', principal: '첫 달에 내는 돈', graduated: '첫 달에 내는 돈', bullet: '매달 내는 이자' }[method];
       show('#loan-first-label', resting ? `거치 기간 뒤 ${name}` : name);
       show('#loan-first', won(result.first));
       document.querySelector('#loan-grace-row').hidden = !resting;
@@ -110,8 +134,12 @@ if (typeof document !== 'undefined') {
       show('#loan-interest', won(result.totalInterest));
       show('#loan-total', won(result.total));
       document.querySelector('#compare-body').replaceChildren(...Object.entries(METHODS).map(([key, label]) => {
-        const { first, totalInterest } = loanSchedule({ ...loan, method: key });
-        return line(label, [won(first), won(totalInterest)]);
+        try {
+          const { first, totalInterest } = loanSchedule({ ...loan, method: key });
+          return line(label, [won(first), won(totalInterest)]);
+        } catch {
+          return line(label, ['계산 안 함', '계산 안 함']);
+        }
       }));
       fillSchedule('#schedule-body', result.rows);
       current = { ...loan, method, result };

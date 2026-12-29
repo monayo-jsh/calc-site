@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { METHODS, duration, loanSchedule, sumLoans } from '../public/loan/loan.js';
+import { METHODS, duration, graduated, loanSchedule, sumLoans } from '../public/loan/loan.js';
 
 const base = { amount: 100_000_000, rate: 4, months: 360, method: 'annuity' };
 const run = (change) => loanSchedule({ ...base, ...change });
@@ -17,6 +17,7 @@ test('상환 방식별 금액이 공식과 같다', () => {
 
 test('모든 회차의 원금을 더하면 대출 금액이고 마지막 잔액은 0원이다', () => {
   for (const method of Object.keys(METHODS)) for (const rate of [0, 0.001, 3.65, 30]) for (const months of [1, 2, 7, 360, 600]) for (const amount of [100_000, 99_999_999, 10_000_000_000]) for (const grace of [0, months - 1]) {
+    if (method === 'graduated') continue;
     const { rows, total, totalInterest } = loanSchedule({ amount, rate, months, method, grace });
     const label = JSON.stringify({ method, rate, months, amount, grace });
     assert.equal(rows.length, months, label);
@@ -41,6 +42,53 @@ test('적은 금액도 마지막 달 전까지 매달 같은 돈을 낸다', () 
     const { rows, first } = run({ amount: 100_000, rate, months });
     assert.ok(rows.slice(0, -1).every((row) => row.payment === first), `${rate}% ${months}개월`);
   }
+});
+
+test('체증식은 한국주택금융공사 상환표의 2회차 금액, 증가액과 같고 총이자가 비슷하다', () => {
+  const { start, step } = graduated(300_000_000, 4.6, 480);
+  assert.deepEqual([start, Math.floor(step)], [1_172_054, 1_153]);
+  const { rows, totalInterest } = run({ amount: 300_000_000, rate: 4.6, months: 480, method: 'graduated' });
+  assert.equal(rows[1].payment, 1_173_207);
+  assert.ok(Math.abs(rows[119].payment - 1_309_261) < 100);
+  // 공사 표의 총이자 395,888,858원에는 첫 상환일까지의 51일치 이자가 들어 있다.
+  assert.ok(Math.abs(totalInterest / 395_888_858 - 1) < 0.003, String(totalInterest));
+});
+
+test('체증식은 두 번째 공사 상환표(2억원, 연 4%, 360개월)와도 맞는다', () => {
+  assert.equal(Math.floor(graduated(200_000_000, 4, 360).step), 1_907);
+  const { rows, totalInterest } = run({ amount: 200_000_000, rate: 4, months: 360, method: 'graduated' });
+  assert.equal(rows[1].payment, 681_359);
+  assert.ok(Math.abs(rows[358].payment - 1_362_158) < 100);
+  assert.ok(Math.abs(totalInterest / 168_560_680 - 1) < 0.005, String(totalInterest));
+});
+
+test('체증식은 매달 내는 돈이 줄지 않고 마지막 회차가 튀지 않는다', () => {
+  for (const amount of [1_000_000, 100_000_000, 10_000_000_000]) for (const rate of [0.5, 2, 4, 7, 10]) for (const months of [120, 240, 360, 480]) for (const grace of [0, 60]) {
+    // 40년에 연 10%면 첫 회차 이자가 원리금균등보다 많아 늘려 갚을 수 없다.
+    if (rate === 10 && months === 480) {
+      assert.throws(() => run({ amount, rate, months: months + grace, method: 'graduated', grace }), /계산할 수 없습니다/);
+      continue;
+    }
+    const { rows } = run({ amount, rate, months: months + grace, method: 'graduated', grace });
+    const label = JSON.stringify({ amount, rate, months, grace });
+    const paid = rows.slice(grace);
+    assert.ok(paid.slice(1, -1).every((row, i) => row.payment >= paid[i].payment), label);
+    assert.ok(Math.abs(paid.at(-1).payment / paid.at(-2).payment - 1) < 0.05, label);
+    assert.ok(rows.every((row) => row.principal >= 0 && row.interest >= 0), label);
+    assert.equal(rows.reduce((sum, row) => sum + row.principal, 0), amount, label);
+    assert.equal(rows.at(-1).balance, 0, label);
+  }
+  assert.throws(() => run({ months: 119, method: 'graduated' }), /10년/);
+  assert.throws(() => run({ months: 150, method: 'graduated', grace: 60 }), /10년/);
+  const free = run({ rate: 0, months: 120, method: 'graduated' });
+  assert.equal(free.totalInterest, 0);
+  assert.equal(free.rows.at(-1).balance, 0);
+  const rising = run({ method: 'graduated' });
+  const level = run({ method: 'annuity' });
+  const sum = sumLoans([rising, level]);
+  assert.equal(sum.first, rising.first + level.first);
+  assert.equal(sum.totalInterest, rising.totalInterest + level.totalInterest);
+  assert.throws(() => run({ rate: 20, months: 480, method: 'graduated' }), /계산할 수 없습니다/);
 });
 
 test('여러 대출의 합계는 각 대출을 더한 값이고 먼저 끝난 대출은 빠진다', () => {
@@ -73,12 +121,15 @@ test('본문의 예시가 계산기 결과와 같다', async () => {
   const now = run();
   const principal = run({ method: 'principal' });
   const bullet = run({ method: 'bullet' });
+  const rising = run({ method: 'graduated' });
   const short = run({ months: 240 });
   const higher = run({ rate: 4.5 });
   const rested = run({ grace: 60 });
   for (const text of [
     `매달 ${won(now.first)}을 내고 총이자는 ${won(now.totalInterest)}`,
     `첫 달 ${won(principal.first)}에서 마지막 달 ${won(principal.last)}까지 줄고 총이자는 ${won(principal.totalInterest)}`,
+    `첫 달 ${won(rising.first)}에서 마지막 달 ${won(rising.last)}까지 늘고 총이자는 ${won(rising.totalInterest)}`,
+    `${rising.rows.findIndex((row) => row.payment > now.first) + 1}회차부터 원리금균등보다 많이`,
     `매달 ${won(bullet.first)}을 내고 총이자는 ${won(bullet.totalInterest)}`,
     `${won(now.first)} 중 ${won(now.rows[0].interest)}이 이자이고 ${won(now.rows[0].principal)}만 원금`,
     `매달 ${won(short.first)}으로 ${won(short.first - now.first)}을 더 내지만, 총이자는 ${won(now.totalInterest - short.totalInterest)} 줄어`,
