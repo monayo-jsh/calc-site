@@ -28,5 +28,5 @@ test('도구 목록과 계산기 리소스가 새 경로를 가리킨다', async
   assert.ok(calculator.includes('src="/percentage/percentage.js"'));
   assert.ok(calculator.includes('<nav class="site-nav" aria-label="도구 메뉴"><a href="/">도구 목록</a></nav>'));
   assert.ok(!calculator.includes('>tools.monayo.app</a>'));
-  assert.ok(salary.includes('name="period" type="radio" value="monthly" checked'));
+  assert.ok(salary.includes('name="period" type="radio" value="annual" checked'));
 });

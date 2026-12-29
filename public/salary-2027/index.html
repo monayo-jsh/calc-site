@@ -22,11 +22,11 @@
         <form id="salary-form" class="salary-form">
           <fieldset class="salary-period">
             <legend>급여 기준</legend>
-            <label><input name="period" type="radio" value="annual"> 연봉</label>
-            <label><input name="period" type="radio" value="monthly" checked> 월급</label>
+            <label><input name="period" type="radio" value="annual" checked> 연봉</label>
+            <label><input name="period" type="radio" value="monthly"> 월급</label>
           </fieldset>
-          <label><span id="amount-label">월급 (원)</span><input name="amount" type="number" inputmode="numeric" min="1000000" max="200000000" step="1" placeholder="예: 3000000" aria-describedby="amount-preview" required><small id="amount-preview" class="amount-preview">월급 100만원~2억원</small></label>
-          <label><span id="tax-free-label">월 비과세액 (원)</span><input name="taxFree" type="number" inputmode="numeric" min="0" step="1" value="200000" aria-describedby="tax-free-preview" required><small id="tax-free-preview" class="amount-preview"></small></label>
+          <label><span id="amount-label">연봉 (원)</span><input name="amount" type="number" inputmode="numeric" min="12000000" max="2400000000" step="1" placeholder="예: 36000000" aria-describedby="amount-preview" required><small id="amount-preview" class="amount-preview">연봉 1,200만원~24억원</small></label>
+          <label><span id="tax-free-label">연 비과세액 (원)</span><input name="taxFree" type="number" inputmode="numeric" min="0" step="1" value="2400000" aria-describedby="tax-free-preview" required><small id="tax-free-preview" class="amount-preview"></small></label>
           <label>부양가족수 (본인 포함) <input name="dependents" type="number" inputmode="numeric" min="1" max="99" step="1" value="1" required></label>
           <label>8~20세 자녀수 <input name="children" type="number" inputmode="numeric" min="0" max="99" step="1" value="0" required></label>
           <div class="salary-actions"><button type="submit">계산하기</button><button type="reset" class="secondary-button">초기화</button></div>
