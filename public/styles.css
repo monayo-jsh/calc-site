@@ -31,8 +31,17 @@ output { display: block; min-height: 1.5em; font-size: 1.2rem; font-weight: 700;
 .site-footer { width: min(100% - 2rem, 720px); margin: 0 auto 2rem; display: flex; gap: 1.5rem; }
 .site-footer a { color: #1262aa; }
 .site-nav a:hover, .site-footer a:hover, .card a:hover { color: #0d4b83; }
-.salary-form { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
-.salary-form button { grid-column: auto; }
+.salary-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.salary-period { grid-column: 1 / -1; display: flex; gap: 1rem; align-items: center; margin: 0; padding: 0; border: 0; }
+.salary-period legend { margin-bottom: .5rem; font-weight: 600; }
+.salary-period label { display: inline-flex; align-items: center; gap: .35rem; font-weight: 500; }
+.salary-period input { width: auto; min-height: auto; accent-color: #1262aa; }
+.amount-preview { min-height: 1.2em; color: #4a5968; font-weight: 400; }
+.salary-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .75rem; }
+.salary-actions button { grid-column: auto; }
+.secondary-button { border: 1px solid #8795a3; background: #fff; color: #17212b; }
+.secondary-button:hover { background: #e9eff4; }
+.form-error { color: #a01f20; font-weight: 600; }
 .salary-summary { border-top: 1px solid #dce4eb; padding-top: 1rem; }
 .salary-summary p { margin: 0 0 1rem; color: #4a5968; }
 .salary-summary strong { display: block; margin-top: .25rem; color: #1262aa; font-size: clamp(1.6rem, 5vw, 2.2rem); font-variant-numeric: tabular-nums; }
@@ -51,5 +60,6 @@ output { display: block; min-height: 1.5em; font-size: 1.2rem; font-weight: 700;
   form { grid-template-columns: 1fr; gap: .75rem; }
   form button { width: 100%; }
   .salary-form { grid-template-columns: 1fr; }
-  .salary-form button { grid-column: 1; }
+  .salary-period, .salary-actions { grid-column: 1; }
+  .salary-actions { display: grid; grid-template-columns: 1fr 1fr; }
 }
