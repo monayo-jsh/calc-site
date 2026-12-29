@@ -73,3 +73,8 @@ test('메인의 연봉 예시가 계산기 결과와 같다', async () => {
   const family = estimateMonthlySalary(36_000_000, { dependents: 3, children: 1 }).net;
   for (const amount of [noTaxFree, base.net - noTaxFree, family, family - base.net]) assert.ok(home.includes(won(amount)), won(amount));
 });
+
+test('개인정보 안내에 구글 필수 문구와 쓰는 서비스, 문의처가 있다', async () => {
+  const html = await readFile(new URL('../public/privacy/index.html', import.meta.url), 'utf8');
+  for (const text of ['제3자 공급업체가 쿠키를 사용해 이전 방문 기록을 바탕으로 광고를 표시', 'Google과 파트너는 이 사이트 및 다른 사이트 방문 정보를 광고 제공에 사용', 'https://adssettings.google.com/', 'https://www.aboutads.info/choices/', 'https://policies.google.com/technologies/partner-sites', 'Cloudflare Web Analytics', 'mailto:monayo.app@gmail.com']) assert.ok(html.includes(text), text);
+});
