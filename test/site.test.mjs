@@ -22,6 +22,9 @@ test('공개 페이지와 사이트맵 경로가 일치한다', async () => {
     for (const [name, value] of Object.entries({ title, description, url: `${origin}${path}` })) {
       assert.ok(html.includes(`<meta property="og:${name}" content="${value}">`), `${path} og:${name}`);
     }
+    const image = html.match(/<meta property="og:image" content="https:\/\/monayo\.app(\/og\/[a-z-]+\.png)">/)[1];
+    const png = await readFile(new URL(`../public${image}`, import.meta.url));
+    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630], `${path} ${image}`);
   }
 });
 

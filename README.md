@@ -15,6 +15,8 @@ Cloudflare Workers Static Assets로 배포하는 정적 도구 모음입니다. 
 | `/about/` | `public/about/index.html` | 사이트 소개와 문의처 |
 | `/privacy/` | `public/privacy/index.html` | 개인정보 처리 안내 |
 
+링크를 공유할 때 나오는 그림은 `public/og/`에 있고 원본은 `design/og.html`입니다. 도구를 추가하면 원본에 이름을 넣고 `#이름`을 붙여 1200×630 크기로 연 화면을 PNG로 저장합니다.
+
 도구를 추가할 때 `public/<도구 경로>/index.html`을 만들고, 필요한 JS와 CSS도 해당 디렉터리 또는 `public/`에 둡니다. 이어서 모든 페이지의 위쪽 메뉴와 도구 목록·소개 페이지의 링크, 각 페이지의 canonical URL, `public/sitemap.xml`을 갱신합니다. Cloudflare Static Assets는 디렉터리의 `index.html`을 `/경로/`로 제공합니다. 공유 스타일은 `public/styles.css`에 둡니다.
 
 ## 로컬 확인과 배포

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ko">
+<!-- 공유용 그림(1200×630)의 원본. 주소 뒤에 #salary처럼 붙여 연 화면을 public/og/salary.png로 저장한다. -->
+<meta charset="utf-8">
+<title>공유용 그림</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1200px; height: 630px; overflow: hidden; position: relative; background: #0f4c81; color: #fff; font-family: "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; word-break: keep-all; }
+  .text { position: absolute; left: 80px; top: 0; bottom: 70px; width: 640px; display: flex; flex-direction: column; justify-content: center; }
+  h1 { font-size: 100px; line-height: 1.16; letter-spacing: -.045em; font-weight: 800; }
+  p { margin-top: 30px; font-size: 38px; line-height: 1.42; letter-spacing: -.02em; color: #d5e6f5; font-weight: 500; }
+  .site { position: absolute; left: 80px; bottom: 56px; font-size: 32px; font-weight: 700; }
+  .keys { position: absolute; right: -36px; top: -40px; display: grid; grid-template-columns: repeat(3, 138px); gap: 20px; }
+  .keys span { height: 158px; border-radius: 28px; display: grid; place-items: center; font-size: 66px; font-weight: 700; background: #1b5f9b; color: #a9cdec; }
+  .keys .on { background: #ffd166; color: #0b3558; }
+</style>
+<div class="text"><h1></h1><p></p></div>
+<div class="site">monayo.app</div>
+<div class="keys"></div>
+<script>
+  const pages = {
+    home: ['생활 계산기', '실수령액, 대출 이자, 퇴직금,<br>연차수당, 퍼센트', '='],
+    salary: ['실수령액<br>계산기', '세금과 보험료를 빼고<br>매달 얼마를 받는지', '₩'],
+    loan: ['대출 이자<br>계산기', '매달 내는 돈과 총이자,<br>여러 대출의 합계까지', '+'],
+    severance: ['퇴직금<br>계산기', '퇴직금과 퇴직소득세를<br>한 번에', '×'],
+    'annual-leave': ['연차수당<br>계산기', '내 연차는 며칠이고<br>수당은 얼마인지', '일'],
+    percentage: ['퍼센트<br>계산기', '비율과 할인,<br>오르고 내린 폭까지', '%'],
+  };
+  const [title, text, key] = pages[location.hash.slice(1)] ?? pages.home;
+  document.querySelector('h1').innerHTML = title;
+  document.querySelector('p').innerHTML = text;
+  document.querySelector('.keys').innerHTML = ['7', '8', '9', '4', key, '6', '1', '2', '3', '0', '.', '-'].map((k) => `<span${k === key ? ' class="on"' : ''}>${k}</span>`).join('');
+</script>
+</html>
