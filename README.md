@@ -11,6 +11,7 @@ Cloudflare Workers Static Assets로 배포하는 정적 도구 모음입니다. 
 | `/salary/` | `public/salary/index.html` | 2027년 연봉별 예상 실수령액 |
 | `/severance/` | `public/severance/index.html` | 퇴직금과 퇴직소득세 예상액 |
 | `/annual-leave/` | `public/annual-leave/index.html` | 미사용 연차수당과 연차 일수 |
+| `/loan/` | `public/loan/index.html` | 대출 상환액과 총이자, 회차별 상환표 |
 | `/privacy/` | `public/privacy/index.html` | 개인정보 처리 안내 |
 
 도구를 추가할 때 `public/<도구 경로>/index.html`을 만들고, 필요한 JS와 CSS도 해당 디렉터리 또는 `public/`에 둡니다. 이어서 도구 목록 링크, 각 페이지의 canonical URL, `public/sitemap.xml`을 갱신합니다. Cloudflare Static Assets는 디렉터리의 `index.html`을 `/경로/`로 제공합니다. 공유 스타일은 `public/styles.css`에 둡니다.
@@ -22,7 +23,7 @@ npm run check
 npx wrangler dev
 ```
 
-브라우저에서 `/`, `/percentage/`, `/salary/`, `/severance/`, `/annual-leave/`, `/privacy/`를 확인합니다. 현재 Workers Builds의 Deploy command는 `npx wrangler deploy`이며, 빌드 단계는 필요하지 않습니다. 도메인 연결은 Cloudflare 대시보드의 Worker **Settings → Domains & Routes**에서 관리합니다. 새 도구마다 도메인이나 Worker를 추가할 필요는 없습니다.
+브라우저에서 `/`, `/percentage/`, `/salary/`, `/severance/`, `/annual-leave/`, `/loan/`, `/privacy/`를 확인합니다. 현재 Workers Builds의 Deploy command는 `npx wrangler deploy`이며, 빌드 단계는 필요하지 않습니다. 도메인 연결은 Cloudflare 대시보드의 Worker **Settings → Domains & Routes**에서 관리합니다. 새 도구마다 도메인이나 Worker를 추가할 필요는 없습니다.
 
 ## 2027년 실수령액 추정 기준
 
@@ -37,6 +38,10 @@ npx wrangler dev
 ## 연차수당 계산 기준
 
 `public/annual-leave/annual-leave.js`는 월 통상임금 ÷ 209시간 × 8시간 × 남은 연차 일수로 계산하고 원 미만을 버립니다. 연차 일수는 [근로기준법](https://www.law.go.kr/법령/근로기준법) 제60조와 [고용노동부의 2021년 12월 행정해석](https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=13052)을 따라 1개월이나 1년을 채운 다음 날에도 재직 중일 때 생긴 것으로 봅니다. 입사일 기준이며 개근을 가정합니다. 회계연도 기준, 출근율 80% 미만, 주 40시간보다 짧은 근무는 계산하지 않습니다. 연차를 시간 단위로 나눠 쓰는 개정(법률 제21784호)은 2027년 6월 10일에 시행되므로, 그 뒤 본문의 안내 문장을 고칩니다.
+
+## 대출 이자 계산 기준
+
+`public/loan/loan.js`는 한 달 이자를 남은 원금 × 연 이자율 ÷ 12로 계산하고 원 미만을 버립니다. 원리금균등은 월 상환액을 공식으로 구해 고정하고, 회차별 남은 원금도 공식으로 구해 끝자리 오차가 마지막 회차에 몰리지 않게 합니다. 거치 기간은 대출 기간에 포함하며 만기일시에는 적용하지 않습니다. 변동금리, 날짜 수로 계산하는 이자, 부대 비용은 계산하지 않습니다. 중도상환수수료 설명은 [금융소비자 보호에 관한 법률](https://www.law.go.kr/법령/금융소비자보호에관한법률) 제20조제1항제4호나목을 따릅니다.
 
 ## AdSense 적용 준비
 

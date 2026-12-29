@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="google-adsense-account" content="ca-pub-7500358538136546">
+    <meta name="description" content="대출 금액과 이자율, 기간을 입력해 매달 내는 돈과 총이자를 계산합니다. 원리금균등·원금균등·만기일시 상환을 비교하고 회차별 상환표를 보여줍니다.">
+    <title>대출 이자 계산기</title>
+    <link rel="canonical" href="https://monayo.app/loan/">
+    <link rel="stylesheet" href="/styles.css">
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7500358538136546" crossorigin="anonymous"></script>
+    <script type="module" src="/loan/loan.js"></script>
+  </head>
+  <body>
+    <main class="container">
+      <nav class="site-nav" aria-label="도구 메뉴"><a href="/">도구 목록</a></nav>
+      <header class="site-header">
+        <h1>대출 이자 계산기</h1>
+        <p>매달 내는 돈과 총이자를 상환 방식별로 비교합니다. 입력한 값은 브라우저에서만 처리됩니다.</p>
+      </header>
+
+      <section class="card" aria-labelledby="estimate-title">
+        <h2 id="estimate-title">내 대출 계산</h2>
+        <form id="loan-form" class="salary-form">
+          <fieldset class="salary-period">
+            <legend>상환 방식</legend>
+            <label><input name="method" type="radio" value="annuity" checked> 원리금균등</label>
+            <label><input name="method" type="radio" value="principal"> 원금균등</label>
+            <label><input name="method" type="radio" value="bullet"> 만기일시</label>
+          </fieldset>
+          <label>대출 금액 (원) <input name="amount" type="number" inputmode="numeric" min="100000" max="10000000000" step="1" placeholder="예: 100000000" aria-describedby="amount-preview" required><small id="amount-preview" class="amount-preview">10만원~100억원</small></label>
+          <label>연 이자율 (%) <input name="rate" type="number" inputmode="decimal" min="0" max="30" step="0.001" placeholder="예: 4" aria-describedby="rate-hint" required><small id="rate-hint" class="amount-preview">기간 내내 같다고 보고 계산</small></label>
+          <label>대출 기간 (개월) <input name="months" type="number" inputmode="numeric" min="1" max="600" step="1" placeholder="예: 360" aria-describedby="months-preview" required><small id="months-preview" class="amount-preview">30년이면 360</small></label>
+          <label>거치 기간 (개월) <input name="grace" type="number" inputmode="numeric" min="0" max="599" step="1" placeholder="없으면 비워 두세요" aria-describedby="grace-hint"><small id="grace-hint" class="amount-preview">이자만 내는 기간. 대출 기간에 포함</small></label>
+          <div class="salary-actions"><button type="submit">계산하기</button><button type="reset" class="secondary-button">초기화</button></div>
+        </form>
+        <p id="loan-error" class="form-error" role="alert" hidden></p>
+        <div id="loan-summary" class="salary-summary" hidden>
+          <div aria-live="polite">
+            <p><span id="loan-first-label">매달 내는 돈</span> <strong id="loan-first">-</strong></p>
+            <dl>
+              <div id="loan-grace-row" hidden><dt>거치 기간에 매달 내는 이자</dt><dd id="loan-grace">-</dd></div>
+              <div><dt>마지막 달에 내는 돈</dt><dd id="loan-last">-</dd></div>
+              <div><dt>총이자</dt><dd id="loan-interest">-</dd></div>
+              <div><dt>총상환액 (원금 + 이자)</dt><dd id="loan-total">-</dd></div>
+            </dl>
+          </div>
+          <table class="salary-table severance-table loan-compare">
+            <caption>같은 조건의 상환 방식 비교. 만기일시에는 거치 기간을 적용하지 않습니다.</caption>
+            <thead><tr><th scope="col">방식</th><th scope="col">상환 첫 달</th><th scope="col">총이자</th></tr></thead>
+            <tbody id="compare-body"></tbody>
+          </table>
+          <details class="loan-schedule">
+            <summary>회차별 상환표 보기</summary>
+            <div class="table-scroll" role="region" aria-label="회차별 상환표" tabindex="0">
+              <table class="salary-table severance-table">
+                <thead><tr><th scope="col">회차</th><th scope="col">내는 돈</th><th scope="col">원금</th><th scope="col">이자</th><th scope="col">남은 원금</th></tr></thead>
+                <tbody id="schedule-body"></tbody>
+              </table>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="table-title">
+        <h2 id="table-title">1억원을 30년 동안 갚을 때 금리별 상환액</h2>
+        <p class="hint">거치 기간 없이 원리금균등으로 갚는 경우입니다. 위 입력값과는 별개입니다.</p>
+        <table class="salary-table severance-table">
+          <thead><tr><th scope="col">금리</th><th scope="col">매달 내는 돈</th><th scope="col">총이자</th></tr></thead>
+          <tbody id="rate-table-body"></tbody>
+        </table>
+      </section>
+
+      <section class="guide" aria-labelledby="method-title">
+        <h2 id="method-title">상환 방식은 어떻게 다른가요?</h2>
+        <p>1억원을 연 4%로 30년 동안 빌리고 거치 기간이 없는 경우로 비교하면 다음과 같습니다.</p>
+        <ul>
+          <li><strong>원리금균등:</strong> 원금과 이자를 더해 매달 같은 금액을 냅니다. 매달 477,415원을 내고 총이자는 71,869,400원입니다. 지출이 일정해 계획을 세우기 쉽습니다.</li>
+          <li><strong>원금균등:</strong> 원금을 똑같이 나눠 갚고, 이자는 남은 원금에만 붙습니다. 첫 달 611,110원에서 마지막 달 278,983원까지 줄고 총이자는 60,166,655원입니다. 처음에 내는 돈이 많은 대신 이자가 적습니다.</li>
+          <li><strong>만기일시:</strong> 매달 이자만 내다가 마지막에 원금을 한꺼번에 갚습니다. 매달 333,333원을 내고 총이자는 119,999,880원입니다. 원금이 줄지 않아 이자가 가장 많습니다.</li>
+        </ul>
+        <h2>계산 방법</h2>
+        <p><strong>한 달 이자 = 남은 원금 × 연 이자율 ÷ 12</strong></p>
+        <p>원리금균등에서 매달 내는 돈은 다음 식으로 구합니다. 월 이자율은 연 이자율을 12로 나눈 값입니다.</p>
+        <p><strong>대출 금액 × 월 이자율 ÷ (1 − (1 + 월 이자율)<sup>−개월 수</sup>)</strong></p>
+        <p>위 예시의 첫 달에는 477,415원 중 333,333원이 이자이고 144,082원만 원금입니다. 원금이 줄수록 이자가 줄어들어, 뒤로 갈수록 같은 금액에서 원금이 차지하는 몫이 커집니다.</p>
+        <h2>기간과 금리에 따라 얼마나 달라지나요?</h2>
+        <p>모두 위 예시와 같은 1억원, 원리금균등 상환이 기준입니다.</p>
+        <ul>
+          <li><strong>기간을 30년에서 20년으로 줄이면:</strong> 매달 605,980원으로 128,565원을 더 내지만, 총이자는 26,434,200원 줄어듭니다.</li>
+          <li><strong>금리가 4%에서 4.5%로 오르면:</strong> 매달 29,270원을 더 내고, 총이자는 10,537,200원 늘어납니다.</li>
+          <li><strong>처음 5년을 거치 기간으로 두면:</strong> 5년 동안은 이자 333,333원만 내지만 그 뒤에는 매달 527,836원을 내고, 총이자는 6,481,380원 늘어납니다.</li>
+        </ul>
+        <h2>먼저 갚으면 수수료가 있나요?</h2>
+        <p>원금을 일찍 갚으면 남은 기간의 이자가 줄어듭니다. 다만 금융회사는 대출 계약일부터 3년 안에 갚을 때 중도상환수수료를 받을 수 있습니다. 3년이 지나면 다른 법령에서 허용하는 경우 같은 예외를 빼고는 받을 수 없습니다. 갚기 전에 줄어드는 이자와 수수료를 비교해 보세요.</p>
+        <h2>실제 금액과 다를 수 있는 경우</h2>
+        <ul>
+          <li>변동금리 대출은 금리가 바뀔 때마다 내는 돈도 달라집니다. 이 계산기는 처음 금리가 끝까지 같다고 봅니다.</li>
+          <li>이자를 날짜 수로 계산하는 상품은 달마다 이자가 조금씩 다릅니다.</li>
+          <li>이 계산기는 원 미만을 버립니다. 금융회사의 끝자리 처리 방식에 따라 적은 차이가 날 수 있습니다.</li>
+          <li>인지세, 보증료, 중도상환수수료 같은 비용은 들어 있지 않습니다.</li>
+        </ul>
+        <p>이 계산은 참고용이며 대출 가능 여부나 조건을 뜻하지 않습니다. 정확한 금액은 금융회사의 상환 계획표에서 확인하세요.</p>
+        <p>매달 갚을 돈이 월급에서 차지하는 몫이 궁금하다면 <a href="/salary/">실수령액 계산기</a>로 받는 돈을 확인한 뒤 <a href="/percentage/">퍼센트 계산기</a>로 비율을 구해 보세요.</p>
+        <p>기준 확인: <a href="https://www.law.go.kr/법령/금융소비자보호에관한법률">금융소비자 보호에 관한 법률 제20조</a>(중도상환수수료), <a href="https://fine.fss.or.kr/">금융감독원 금융소비자 포털 파인</a></p>
+      </section>
+    </main>
+    <footer class="site-footer"><a href="/privacy/">개인정보 처리 안내</a></footer>
+  </body>
+</html>

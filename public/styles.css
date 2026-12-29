@@ -37,7 +37,7 @@ output { display: block; min-height: 1.5em; font-size: 1.2rem; font-weight: 700;
 .site-footer a { color: #1262aa; }
 .site-nav a:hover, .site-footer a:hover, .card a:hover { color: #0d4b83; }
 .salary-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.salary-period { grid-column: 1 / -1; display: flex; gap: 1rem; align-items: center; margin: 0; padding: 0; border: 0; }
+.salary-period { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin: 0; padding: 0; border: 0; }
 .salary-period legend { margin-bottom: .5rem; font-weight: 600; }
 .salary-period label { display: inline-flex; align-items: center; gap: .35rem; font-weight: 500; }
 .salary-period input { width: auto; min-height: auto; accent-color: #1262aa; }
@@ -62,6 +62,14 @@ output { display: block; min-height: 1.5em; font-size: 1.2rem; font-weight: 700;
 .salary-table th { text-align: left; }
 .salary-table td, .salary-table thead th:last-child { text-align: right; }
 .severance-table thead th:not(:first-child) { text-align: right; }
+.loan-compare { margin-top: 1.5rem; }
+.loan-compare caption { line-height: 1.5; color: #4a5968; }
+.loan-schedule { margin-top: 1.25rem; }
+.loan-schedule summary { padding: .6rem 0; color: #1262aa; font-weight: 700; cursor: pointer; }
+.loan-schedule summary:focus-visible, .table-scroll:focus-visible { outline: 3px solid #8ac5ff; outline-offset: 2px; }
+.table-scroll { max-height: 28rem; overflow: auto; }
+.table-scroll th, .table-scroll td { white-space: nowrap; }
+.table-scroll thead { position: sticky; top: 0; }
 @media (max-width: 600px) {
   .severance-table { font-size: .85rem; }
   .severance-table th, .severance-table td { padding-inline: .25rem; }
