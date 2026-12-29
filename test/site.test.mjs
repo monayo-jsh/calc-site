@@ -22,5 +22,6 @@ test('도구 목록과 계산기 리소스가 새 경로를 가리킨다', async
   const calculator = await readFile(new URL('../public/percentage/index.html', import.meta.url), 'utf8');
   assert.ok(home.includes('href="/percentage/"'));
   assert.ok(calculator.includes('src="/percentage/percentage.js"'));
-  assert.ok(calculator.includes('href="/"'));
+  assert.ok(calculator.includes('<nav class="site-nav" aria-label="도구 메뉴"><a href="/">도구 목록</a></nav>'));
+  assert.ok(!calculator.includes('>tools.monayo.app</a>'));
 });

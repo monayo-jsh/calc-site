@@ -5,7 +5,9 @@ a { text-decoration: none; }
 a:hover { color: #0d4b83; }
 a:focus-visible { outline: 3px solid #8ac5ff; outline-offset: 2px; }
 .container { width: min(100% - 2rem, 720px); margin: 3rem auto; }
-.site-name { color: #1262aa; font-weight: 700; }
+.site-nav { display: flex; justify-content: flex-end; margin-bottom: 1.25rem; }
+.site-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: .5rem .9rem; border: 1px solid #dce4eb; border-radius: 8px; background: #fff; color: #1262aa; font-weight: 700; }
+.site-nav a:hover { border-color: #1262aa; }
 .site-header { margin-bottom: 2rem; }
 .site-header p { line-height: 1.6; color: #4a5968; }
 h1 { font-size: clamp(2rem, 5vw, 3rem); margin: .3rem 0; }
@@ -15,16 +17,24 @@ h2, h3 { font-size: 1.25rem; margin: 0 0 .5rem; }
 .tool-list .card { margin-top: 1rem; }
 .card a { color: #1262aa; }
 .card p { line-height: 1.6; margin-bottom: 0; }
-form { display: flex; flex-wrap: wrap; gap: 1rem; align-items: end; margin: 1.25rem 0; }
-label { display: grid; gap: .4rem; flex: 1 1 160px; font-weight: 600; }
+form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 1.25rem 0; }
+label { display: grid; gap: .4rem; min-width: 0; font-weight: 600; }
 input, button { font: inherit; border-radius: 8px; min-height: 44px; }
 input { width: 100%; padding: .6rem; border: 1px solid #8795a3; }
 input:focus-visible, button:focus-visible { outline: 3px solid #8ac5ff; outline-offset: 2px; }
 button { padding: .6rem 1rem; border: 0; background: #1262aa; color: white; cursor: pointer; font-weight: 700; }
+form button { grid-column: 1 / -1; justify-self: start; }
 button:hover { background: #0d4b83; }
 output { display: block; min-height: 1.5em; font-size: 1.2rem; font-weight: 700; }
 .guide { padding: .5rem 0; }
 .guide h2 { margin-top: 1.5rem; }
 .site-footer { width: min(100% - 2rem, 720px); margin: 0 auto 2rem; display: flex; gap: 1.5rem; }
 .site-footer a { color: #1262aa; }
-.site-name:hover, .site-footer a:hover, .card a:hover { color: #0d4b83; }
+.site-nav a:hover, .site-footer a:hover, .card a:hover { color: #0d4b83; }
+@media (max-width: 600px) {
+  .container { margin: 1.25rem auto; }
+  .site-nav { margin-bottom: .75rem; }
+  .card { margin: 1rem 0; padding: 1rem; }
+  form { grid-template-columns: 1fr; gap: .75rem; }
+  form button { width: 100%; }
+}
