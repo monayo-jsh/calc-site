@@ -42,6 +42,7 @@ test('모든 페이지가 같은 메뉴와 아래쪽 링크를 쓰고 현재 페
     return block.replace(' aria-current="page"', '');
   }));
   assert.equal(new Set(parts).size, 1);
+  assert.deepEqual([...parts[0].split('</nav>')[0].matchAll(/href="([^"]+)"/g)].map(([, href]) => href), ['/', '/salary/', '/loan/', '/severance/', '/annual-leave/', '/percentage/']);
   for (const path of paths) assert.ok(parts[0].includes(`href="${path}"`), path);
 });
 

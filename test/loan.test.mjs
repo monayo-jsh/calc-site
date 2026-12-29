@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { METHODS, duration, loanSchedule } from '../public/loan/loan.js';
+import { METHODS, duration, loanSchedule, sumLoans } from '../public/loan/loan.js';
 
 const base = { amount: 100_000_000, rate: 4, months: 360, method: 'annuity' };
 const run = (change) => loanSchedule({ ...base, ...change });
@@ -41,6 +41,22 @@ test('적은 금액도 마지막 달 전까지 매달 같은 돈을 낸다', () 
     const { rows, first } = run({ amount: 100_000, rate, months });
     assert.ok(rows.slice(0, -1).every((row) => row.payment === first), `${rate}% ${months}개월`);
   }
+});
+
+test('여러 대출의 합계는 각 대출을 더한 값이고 먼저 끝난 대출은 빠진다', () => {
+  const list = [run(), run({ amount: 20_000_000, rate: 5.5, months: 24, method: 'bullet' }), run({ amount: 30_000_000, rate: 6, months: 60, method: 'principal', grace: 12 })];
+  const sum = sumLoans(list);
+  assert.equal(sum.rows.length, 360);
+  assert.equal(sum.amount, 150_000_000);
+  assert.equal(sum.first, 477_415 + 91_666 + 150_000);
+  for (const key of ['totalInterest', 'total']) assert.equal(sum[key], list.reduce((total, loan) => total + loan[key], 0), key);
+  assert.equal(sum.rows.reduce((total, row) => total + row.payment, 0), sum.total);
+  assert.equal(sum.rows[23].payment, list.reduce((total, loan) => total + loan.rows[23].payment, 0));
+  assert.deepEqual(sum.peak, { month: 24, payment: sum.rows[23].payment });
+  assert.deepEqual(sumLoans([run({ grace: 60 })]).peak, { month: 61, payment: 527_836 });
+  assert.deepEqual(sum.rows[60], list[0].rows[60]);
+  assert.equal(list[0].rows[0].payment, 477_415);
+  assert.deepEqual(sumLoans([]), { rows: [], first: 0, peak: { month: 0, payment: 0 }, amount: 0, totalInterest: 0, total: 0 });
 });
 
 test('개월 수를 년과 개월로 적는다', () => {

@@ -42,6 +42,20 @@ export function loanSchedule({ amount, rate, months, method, grace = 0 }) {
   return { rows, first: rows[method === 'bullet' ? 0 : grace].payment, last: rows.at(-1).payment, totalInterest, total: amount + totalInterest };
 }
 
+/** 같은 달에 시작한 여러 대출의 합계. 먼저 끝난 대출은 그 뒤 회차에서 0원으로 본다. */
+export function sumLoans(results) {
+  const rows = [];
+  for (const result of results) for (const row of result.rows) {
+    const sum = rows[row.month - 1] ??= { month: row.month, payment: 0, principal: 0, interest: 0, balance: 0 };
+    for (const key of ['payment', 'principal', 'interest', 'balance']) sum[key] += row[key];
+  }
+  const add = (pick) => results.reduce((sum, result) => sum + pick(result), 0);
+  const totalInterest = add((result) => result.totalInterest);
+  const total = add((result) => result.total);
+  const peak = rows.reduce((max, row) => (row.payment > max.payment ? row : max), { month: 0, payment: 0 });
+  return { rows, first: rows[0]?.payment ?? 0, peak: { month: peak.month, payment: peak.payment }, amount: total - totalInterest, totalInterest, total };
+}
+
 /** 개월 수를 "2년 6개월"처럼 적는다. */
 export const duration = (months) => [Math.floor(months / 12) && `${Math.floor(months / 12)}년`, months % 12 && `${months % 12}개월`].filter(Boolean).join(' ');
 
@@ -63,7 +77,9 @@ if (typeof document !== 'undefined') {
     show('#amount-preview', amount.value ? won(Number(amount.value)) : hints.amount);
     show('#months-preview', duration(Math.floor(Number(months.value))) || hints.months);
   };
-  const clear = () => { summary.hidden = true; error.hidden = true; };
+  const fillSchedule = (id, rows) => document.querySelector(id).replaceChildren(...rows.map((row) => line(`${row.month}회`, [row.payment, row.principal, row.interest, row.balance].map((amount) => number.format(amount)))));
+  let current = null;
+  const clear = () => { summary.hidden = true; error.hidden = true; current = null; };
 
   form.addEventListener('input', () => {
     clear();
@@ -72,6 +88,7 @@ if (typeof document !== 'undefined') {
   });
   form.addEventListener('reset', () => {
     clear();
+    document.querySelector('#loan-name').value = '';
     form.elements.grace.disabled = false;
     for (const [name, hint] of Object.entries(hints)) show(`#${name}-preview`, hint);
   });
@@ -96,12 +113,72 @@ if (typeof document !== 'undefined') {
         const { first, totalInterest } = loanSchedule({ ...loan, method: key });
         return line(label, [won(first), won(totalInterest)]);
       }));
-      document.querySelector('#schedule-body').replaceChildren(...result.rows.map((row) => line(`${row.month}회`, [row.payment, row.principal, row.interest, row.balance].map((amount) => number.format(amount)))));
+      fillSchedule('#schedule-body', result.rows);
+      current = { ...loan, method, result };
       summary.hidden = false;
     } catch (cause) {
       error.textContent = cause.message;
       error.hidden = false;
     }
+  });
+
+  const MAX_LOANS = 20;
+  const loans = [];
+  let added = 0;
+  const card = document.querySelector('#loan-list-card');
+  const nameInput = document.querySelector('#loan-name');
+  const make = (tag, props, ...children) => { const node = Object.assign(document.createElement(tag), props); node.append(...children); return node; };
+  const renderList = () => {
+    card.hidden = loans.length === 0;
+    error.hidden = true;
+    const sum = sumLoans(loans.map(({ result }) => result));
+    show('#list-count', `${loans.length}건`);
+    show('#list-first', won(sum.first));
+    show('#list-peak', `${sum.peak.month}회차 ${won(sum.peak.payment)}`);
+    show('#list-amount', won(sum.amount));
+    show('#list-interest', won(sum.totalInterest));
+    show('#list-total', won(sum.total));
+    fillSchedule('#list-schedule-body', sum.rows);
+    document.querySelector('#loan-list').replaceChildren(...loans.map((loan) => {
+      const remove = make('button', { type: 'button', className: 'loan-remove', textContent: '삭제' });
+      remove.setAttribute('aria-label', `${loan.name} 삭제`);
+      remove.addEventListener('click', () => {
+        loans.splice(loans.indexOf(loan), 1);
+        renderList();
+        show('#loan-status', `목록에서 뺐습니다: ${loan.name}. ${loans.length}건 남았습니다.`);
+        (loans.length ? card : form.elements.amount).focus();
+      });
+      const terms = [METHODS[loan.method], won(loan.amount), `연 ${loan.rate}%`, duration(loan.months), loan.grace && `거치 ${duration(loan.grace)}`].filter(Boolean).join(', ');
+      return make('li', {},
+        make('div', { className: 'loan-item-head' }, make('strong', { textContent: loan.name }), remove),
+        make('p', { textContent: terms }),
+        make('p', { className: 'loan-item-pay', textContent: `첫 달 ${won(loan.result.rows[0].payment)}, 총이자 ${won(loan.result.totalInterest)}` }));
+    }));
+  };
+  const addLoan = () => {
+    if (!current) return;
+    if (loans.length >= MAX_LOANS) {
+      error.textContent = `대출은 ${MAX_LOANS}건까지 담을 수 있습니다.`;
+      error.hidden = false;
+      return;
+    }
+    added += 1;
+    const loan = { ...current, name: nameInput.value.trim() || `대출 ${added}` };
+    loans.push(loan);
+    form.reset();
+    renderList();
+    show('#loan-status', `담았습니다: ${loan.name}. 모두 ${loans.length}건입니다.`);
+    card.focus({ preventScroll: true });
+    card.scrollIntoView({ block: 'start' });
+  };
+  document.querySelector('#loan-add').addEventListener('click', addLoan);
+  nameInput.addEventListener('keydown', (event) => { if (event.key === 'Enter' && !event.isComposing && event.keyCode !== 229) addLoan(); });
+  document.querySelector('#loan-clear').addEventListener('click', () => {
+    loans.length = 0;
+    added = 0;
+    renderList();
+    show('#loan-status', '담은 대출을 모두 지웠습니다.');
+    form.elements.amount.focus();
   });
 
   document.querySelector('#rate-table-body').append(...[3, 3.5, 4, 4.5, 5, 6].map((rate) => {

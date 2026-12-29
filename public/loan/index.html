@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="google-adsense-account" content="ca-pub-7500358538136546">
-    <meta name="description" content="대출 금액과 이자율, 기간을 입력해 매달 내는 돈과 총이자를 계산합니다. 원리금균등·원금균등·만기일시 상환을 비교하고 회차별 상환표를 보여줍니다.">
+    <meta name="description" content="대출 금액과 이자율, 기간을 입력해 매달 내는 돈과 총이자를 계산합니다. 원리금균등·원금균등·만기일시 상환을 비교하고, 여러 대출을 담아 합계와 회차별 상환표를 볼 수 있습니다.">
     <title>대출 이자 계산기</title>
     <link rel="canonical" href="https://monayo.app/loan/">
     <link rel="stylesheet" href="/styles.css">
@@ -16,14 +16,14 @@
       <nav class="site-nav" aria-label="도구 메뉴">
         <a class="site-name" href="/">온라인 도구</a>
         <a href="/salary/">실수령액</a>
+        <a href="/loan/" aria-current="page">대출 이자</a>
         <a href="/severance/">퇴직금</a>
         <a href="/annual-leave/">연차수당</a>
-        <a href="/loan/" aria-current="page">대출 이자</a>
         <a href="/percentage/">퍼센트</a>
       </nav>
       <header class="site-header">
         <h1>대출 이자 계산기</h1>
-        <p>매달 내는 돈과 총이자를 상환 방식별로 비교합니다. 입력한 값은 브라우저에서만 처리됩니다.</p>
+        <p>매달 내는 돈과 총이자를 계산하고, 대출이 여러 개면 담아서 합계를 봅니다. 입력한 값은 브라우저에서만 처리됩니다.</p>
       </header>
 
       <section class="card" aria-labelledby="estimate-title">
@@ -52,6 +52,10 @@
               <div><dt>총상환액 (원금 + 이자)</dt><dd id="loan-total">-</dd></div>
             </dl>
           </div>
+          <div class="loan-add">
+            <label>대출 이름 (선택) <input id="loan-name" type="text" maxlength="20" placeholder="예: 전세대출" autocomplete="off"></label>
+            <button id="loan-add" type="button">이 대출 담기</button>
+          </div>
           <table class="salary-table severance-table loan-compare">
             <caption>같은 조건의 상환 방식 비교. 만기일시에는 거치 기간을 적용하지 않습니다.</caption>
             <thead><tr><th scope="col">방식</th><th scope="col">상환 첫 달</th><th scope="col">총이자</th></tr></thead>
@@ -67,6 +71,32 @@
             </div>
           </details>
         </div>
+      </section>
+
+      <p id="loan-status" class="visually-hidden" role="status"></p>
+      <section id="loan-list-card" class="card" aria-labelledby="list-title" tabindex="-1" hidden>
+        <h2 id="list-title">담은 대출 <span id="list-count"></span></h2>
+        <div class="salary-summary loan-total">
+          <p>첫 달에 내는 돈 합계 <strong id="list-first">-</strong></p>
+          <dl>
+            <div><dt>가장 많이 내는 달</dt><dd id="list-peak">-</dd></div>
+            <div><dt>대출 금액 합계</dt><dd id="list-amount">-</dd></div>
+            <div><dt>총이자 합계</dt><dd id="list-interest">-</dd></div>
+            <div><dt>총상환액 합계</dt><dd id="list-total">-</dd></div>
+          </dl>
+        </div>
+        <ul id="loan-list" class="loan-list"></ul>
+        <p class="hint">모든 대출을 같은 달에 시작한다고 보고 더합니다. 위에 다른 대출을 입력해 계속 담을 수 있습니다.</p>
+        <details class="loan-schedule">
+          <summary>월별 합계 보기</summary>
+          <div class="table-scroll" role="region" aria-label="담은 대출의 월별 합계" tabindex="0">
+            <table class="salary-table severance-table">
+              <thead><tr><th scope="col">회차</th><th scope="col">내는 돈</th><th scope="col">원금</th><th scope="col">이자</th><th scope="col">남은 원금</th></tr></thead>
+              <tbody id="list-schedule-body"></tbody>
+            </table>
+          </div>
+        </details>
+        <button id="loan-clear" type="button" class="secondary-button">모두 지우기</button>
       </section>
 
       <section class="card" aria-labelledby="table-title">
@@ -98,6 +128,9 @@
           <li><strong>금리가 4%에서 4.5%로 오르면:</strong> 매달 29,270원을 더 내고, 총이자는 10,537,200원 늘어납니다.</li>
           <li><strong>처음 5년을 거치 기간으로 두면:</strong> 5년 동안은 이자 333,333원만 내지만 그 뒤에는 매달 527,836원을 내고, 총이자는 6,481,380원 늘어납니다.</li>
         </ul>
+        <h2>대출이 여러 개라면</h2>
+        <p>대출을 하나씩 계산한 뒤 <strong>이 대출 담기</strong>를 누르면 매달 내는 돈과 이자가 합쳐집니다. 상환 방식과 기간이 서로 달라도 함께 담을 수 있습니다. 이미 갚고 있는 대출은 처음 빌린 금액 대신 지금 남은 원금과 남은 기간을 입력해야 앞으로 낼 돈과 맞습니다.</p>
+        <p>기간이 다르면 먼저 끝나는 대출이 있어 달마다 합계가 달라집니다. 거치 기간이 있는 대출은 그 기간이 끝나면 내는 돈이 늘어납니다. 만기일시 대출은 마지막 달에 원금을 한꺼번에 내므로, 가장 많이 내는 달과 월별 합계를 함께 확인하세요. 담은 목록은 저장하지 않아 페이지를 닫으면 사라집니다.</p>
         <h2>먼저 갚으면 수수료가 있나요?</h2>
         <p>원금을 일찍 갚으면 남은 기간의 이자가 줄어듭니다. 다만 금융회사는 대출 계약일부터 3년 안에 갚을 때 중도상환수수료를 받을 수 있습니다. 3년이 지나면 다른 법령에서 허용하는 경우 같은 예외를 빼고는 받을 수 없습니다. 갚기 전에 줄어드는 이자와 수수료를 비교해 보세요.</p>
         <h2>실제 금액과 다를 수 있는 경우</h2>
