@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ratio, change } from '../public/percentage.js';
+import { ratio, change } from '../public/percentage/percentage.js';
 
 test('비율과 증감률을 계산한다', () => {
   assert.equal(ratio(30, 200), 15);

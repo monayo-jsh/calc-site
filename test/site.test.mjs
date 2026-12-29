@@ -1,0 +1,26 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+
+const origin = 'https://tools.monayo.app';
+const paths = ['/', '/percentage/', '/privacy/'];
+
+test('공개 페이지와 사이트맵 경로가 일치한다', async () => {
+  const sitemap = await readFile(new URL('../public/sitemap.xml', import.meta.url), 'utf8');
+
+  for (const path of paths) {
+    const file = path === '/' ? '../public/index.html' : `../public${path}index.html`;
+    const html = await readFile(new URL(file, import.meta.url), 'utf8');
+    assert.match(html, new RegExp(`<link rel="canonical" href="${origin}${path}"`));
+    assert.ok(sitemap.includes(`<loc>${origin}${path}</loc>`));
+    assert.ok(html.includes('href="/styles.css"'));
+  }
+});
+
+test('도구 목록과 계산기 리소스가 새 경로를 가리킨다', async () => {
+  const home = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');
+  const calculator = await readFile(new URL('../public/percentage/index.html', import.meta.url), 'utf8');
+  assert.ok(home.includes('href="/percentage/"'));
+  assert.ok(calculator.includes('src="/percentage/percentage.js"'));
+  assert.ok(calculator.includes('href="/"'));
+});

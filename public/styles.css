@@ -2,11 +2,17 @@
 * { box-sizing: border-box; }
 body { margin: 0; }
 .container { width: min(100% - 2rem, 720px); margin: 3rem auto; }
-.eyebrow { color: #1262aa; font-weight: 700; letter-spacing: .08em; }
+.site-name { color: #1262aa; font-weight: 700; text-decoration: none; }
+.site-name:hover, .site-footer a:hover, .card a:hover { text-decoration: underline; }
+.site-header { margin-bottom: 2rem; }
+.site-header p { line-height: 1.6; color: #4a5968; }
 h1 { font-size: clamp(2rem, 5vw, 3rem); margin: .3rem 0; }
-header > p:last-child, .hint, .guide { line-height: 1.6; color: #4a5968; }
+.hint, .guide { line-height: 1.6; color: #4a5968; }
 .card { background: white; border: 1px solid #dce4eb; border-radius: 16px; padding: 1.5rem; margin: 1.5rem 0; box-shadow: 0 6px 18px #17212b0a; }
-h2 { font-size: 1.25rem; margin: 0 0 .5rem; }
+h2, h3 { font-size: 1.25rem; margin: 0 0 .5rem; }
+.tool-list .card { margin-top: 1rem; }
+.card a { color: #1262aa; }
+.card p { line-height: 1.6; margin-bottom: 0; }
 form { display: flex; flex-wrap: wrap; gap: 1rem; align-items: end; margin: 1.25rem 0; }
 label { display: grid; gap: .4rem; flex: 1 1 160px; font-weight: 600; }
 input, button { font: inherit; border-radius: 8px; min-height: 44px; }
@@ -16,3 +22,6 @@ button { padding: .6rem 1rem; border: 0; background: #1262aa; color: white; curs
 button:hover { background: #0d4b83; }
 output { display: block; min-height: 1.5em; font-size: 1.2rem; font-weight: 700; }
 .guide { padding: .5rem 0; }
+.guide h2 { margin-top: 1.5rem; }
+.site-footer { width: min(100% - 2rem, 720px); margin: 0 auto 2rem; display: flex; gap: 1.5rem; }
+.site-footer a { color: #1262aa; }
