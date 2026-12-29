@@ -15,6 +15,13 @@ test('공개 페이지와 사이트맵 경로가 일치한다', async () => {
     assert.match(html, new RegExp(`<link rel="canonical" href="${origin}${path}"`));
     assert.ok(sitemap.includes(`<loc>${origin}${path}</loc>`));
     assert.ok(html.includes('href="/styles.css"'));
+
+    const title = html.match(/<title>(.*?)<\/title>/)[1];
+    const description = html.match(/<meta name="description" content="([^"]*)"/)[1];
+    assert.ok(description.length <= 80, `${path} 설명이 ${description.length}자`); // 네이버 권장 길이
+    for (const [name, value] of Object.entries({ title, description, url: `${origin}${path}` })) {
+      assert.ok(html.includes(`<meta property="og:${name}" content="${value}">`), `${path} og:${name}`);
+    }
   }
 });
 
