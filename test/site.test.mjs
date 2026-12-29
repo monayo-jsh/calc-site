@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const origin = 'https://tools.monayo.app';
-const paths = ['/', '/percentage/', '/salary-2027/', '/privacy/'];
+const paths = ['/', '/percentage/', '/salary/', '/privacy/'];
 
 test('공개 페이지와 사이트맵 경로가 일치한다', async () => {
   const sitemap = await readFile(new URL('../public/sitemap.xml', import.meta.url), 'utf8');
@@ -20,10 +20,10 @@ test('공개 페이지와 사이트맵 경로가 일치한다', async () => {
 test('도구 목록과 계산기 리소스가 새 경로를 가리킨다', async () => {
   const home = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');
   const calculator = await readFile(new URL('../public/percentage/index.html', import.meta.url), 'utf8');
-  const salary = await readFile(new URL('../public/salary-2027/index.html', import.meta.url), 'utf8');
+  const salary = await readFile(new URL('../public/salary/index.html', import.meta.url), 'utf8');
   assert.ok(home.includes('href="/percentage/"'));
-  assert.ok(home.includes('href="/salary-2027/"'));
-  assert.ok(home.indexOf('href="/salary-2027/"') < home.indexOf('href="/percentage/"'));
+  assert.ok(home.includes('href="/salary/"'));
+  assert.ok(home.indexOf('href="/salary/"') < home.indexOf('href="/percentage/"'));
   assert.ok(home.includes('>실수령액 계산기</a>'));
   assert.ok(calculator.includes('src="/percentage/percentage.js"'));
   assert.ok(calculator.includes('<nav class="site-nav" aria-label="도구 메뉴"><a href="/">도구 목록</a></nav>'));

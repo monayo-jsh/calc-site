@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { estimateMonthlySalary, withholdingTax } from '../public/salary-2027/salary.js';
-import { withholding2026 } from '../public/salary-2027/withholding-2026.js';
+import { estimateMonthlySalary, withholdingTax } from '../public/salary/salary.js';
+import { withholding2026 } from '../public/salary/withholding-2026.js';
 
 test('공식 간이세액표 구간을 이어서 참조한다', () => {
   assert.equal(withholding2026.length, 646);
