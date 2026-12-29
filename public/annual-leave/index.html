@@ -16,15 +16,34 @@
       <nav class="site-nav" aria-label="도구 메뉴">
         <a class="site-name" href="/">온라인 도구</a>
         <a href="/salary/">실수령액</a>
+        <a href="/loan/">대출 이자</a>
         <a href="/severance/">퇴직금</a>
         <a href="/annual-leave/" aria-current="page">연차수당</a>
-        <a href="/loan/">대출 이자</a>
         <a href="/percentage/">퍼센트</a>
       </nav>
       <header class="site-header">
         <h1>연차수당 계산기</h1>
-        <p>쓰지 못한 연차를 수당으로 받으면 얼마인지 계산합니다. 입력한 값은 브라우저에서만 처리됩니다.</p>
+        <p>입사일로 연차가 며칠인지 확인하고, 쓰지 못한 연차의 수당을 계산합니다. 입력한 값은 브라우저에서만 처리됩니다.</p>
       </header>
+
+      <section class="card" aria-labelledby="days-title">
+        <h2 id="days-title">내 연차는 며칠인가요?</h2>
+        <p class="hint">주 40시간 근무와 입사일을 기준으로, 결근 없이 일했을 때 가장 최근에 생긴 연차입니다. 수당을 계산할 때는 이미 쓴 연차를 빼고 아래에 입력하세요.</p>
+        <form id="days-form" class="salary-form">
+          <label>입사일 <input name="start" type="date" min="1950-01-01" max="2099-12-31" required></label>
+          <label>오늘 또는 마지막 근무일 <input name="asOf" type="date" min="1950-01-01" max="2099-12-31" required></label>
+          <div class="salary-actions"><button type="submit">확인하기</button><button type="reset" class="secondary-button">초기화</button></div>
+        </form>
+        <p id="days-error" class="form-error" role="alert" hidden></p>
+        <div id="days-summary" class="salary-summary" aria-live="polite" hidden>
+          <p>최근에 생긴 연차 <strong id="days-total">-</strong></p>
+          <dl>
+            <div><dt>근속 기간</dt><dd id="days-service">-</dd></div>
+            <div id="days-expires-row"><dt>사용 기한</dt><dd id="days-expires">-</dd></div>
+            <div id="days-first-row" hidden><dt>입사 첫해 연차 (사용 기한 지남, 안 썼다면 수당 대상)</dt><dd id="days-first">-</dd></div>
+          </dl>
+        </div>
+      </section>
 
       <section class="card" aria-labelledby="pay-title">
         <h2 id="pay-title">남은 연차의 수당 계산</h2>
@@ -40,25 +59,6 @@
           <dl>
             <div><dt>1일 통상임금</dt><dd id="pay-daily">-</dd></div>
             <div><dt>시간당 통상임금</dt><dd id="pay-hourly">-</dd></div>
-          </dl>
-        </div>
-      </section>
-
-      <section class="card" aria-labelledby="days-title">
-        <h2 id="days-title">내 연차는 며칠인가요?</h2>
-        <p class="hint">주 40시간 근무와 입사일을 기준으로, 결근 없이 일했을 때 가장 최근에 생긴 연차입니다. 이미 쓴 연차는 직접 빼고 위에 입력하세요.</p>
-        <form id="days-form" class="salary-form">
-          <label>입사일 <input name="start" type="date" min="1950-01-01" max="2099-12-31" required></label>
-          <label>오늘 또는 마지막 근무일 <input name="asOf" type="date" min="1950-01-01" max="2099-12-31" required></label>
-          <div class="salary-actions"><button type="submit">확인하기</button><button type="reset" class="secondary-button">초기화</button></div>
-        </form>
-        <p id="days-error" class="form-error" role="alert" hidden></p>
-        <div id="days-summary" class="salary-summary" aria-live="polite" hidden>
-          <p>최근에 생긴 연차 <strong id="days-total">-</strong></p>
-          <dl>
-            <div><dt>근속 기간</dt><dd id="days-service">-</dd></div>
-            <div id="days-expires-row"><dt>사용 기한</dt><dd id="days-expires">-</dd></div>
-            <div id="days-first-row" hidden><dt>입사 첫해 연차 (사용 기한 지남, 안 썼다면 수당 대상)</dt><dd id="days-first">-</dd></div>
           </dl>
         </div>
       </section>
