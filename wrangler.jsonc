@@ -3,8 +3,7 @@
   "name": "calc-site",
   "compatibility_date": "2026-12-21",
   "routes": [
-    { "pattern": "monayo.app", "custom_domain": true },
-    { "pattern": "tools.monayo.app", "custom_domain": true }
+    { "pattern": "monayo.app", "custom_domain": true }
   ],
   "assets": {
     "directory": "./public"

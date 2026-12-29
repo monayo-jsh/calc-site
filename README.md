@@ -1,6 +1,6 @@
 # monayo.app
 
-Cloudflare Workers Static Assets로 배포하는 정적 도구 모음입니다. 포털은 [monayo.app](https://monayo.app/)에서 제공하며, 기존 [tools.monayo.app](https://tools.monayo.app/)도 같은 Worker로 유지합니다., Cloudflare 대시보드에서 `calc-site` Worker에 연결되어 있습니다. `main` 브랜치가 Git 배포에 연결되어 있습니다.
+Cloudflare Workers Static Assets로 배포하는 정적 도구 모음입니다. 포털은 [monayo.app](https://monayo.app/)에서 제공하며, Cloudflare 대시보드에서 `calc-site` Worker에 연결되어 있습니다. `main` 브랜치가 Git 배포에 연결되어 있습니다.
 
 ## 경로 구조
 
