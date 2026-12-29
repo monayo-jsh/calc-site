@@ -60,7 +60,10 @@ output { display: block; min-height: 1.5em; font-size: 1.2rem; font-weight: 700;
 .salary-table thead { background: #f4f7fa; }
 .salary-table th { text-align: left; }
 .salary-table td, .salary-table thead th:last-child { text-align: right; }
+.severance-table thead th:not(:first-child) { text-align: right; }
 @media (max-width: 600px) {
+  .severance-table { font-size: .85rem; }
+  .severance-table th, .severance-table td { padding-inline: .25rem; }
   .container { margin: 1.25rem auto; }
   .site-nav { margin-bottom: .75rem; }
   .card { margin: 1rem 0; padding: 1rem; }

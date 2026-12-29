@@ -9,6 +9,7 @@ Cloudflare Workers Static Assets로 배포하는 정적 도구 모음입니다. 
 | `/` | `public/index.html` | 도구 목록 |
 | `/percentage/` | `public/percentage/index.html` | 퍼센트 계산기 |
 | `/salary/` | `public/salary/index.html` | 2027년 연봉별 예상 실수령액 |
+| `/severance/` | `public/severance/index.html` | 퇴직금과 퇴직소득세 예상액 |
 | `/privacy/` | `public/privacy/index.html` | 개인정보 처리 안내 |
 
 도구를 추가할 때 `public/<도구 경로>/index.html`을 만들고, 필요한 JS와 CSS도 해당 디렉터리 또는 `public/`에 둡니다. 이어서 도구 목록 링크, 각 페이지의 canonical URL, `public/sitemap.xml`을 갱신합니다. Cloudflare Static Assets는 디렉터리의 `index.html`을 `/경로/`로 제공합니다. 공유 스타일은 `public/styles.css`에 둡니다.
@@ -20,13 +21,17 @@ npm run check
 npx wrangler dev
 ```
 
-브라우저에서 `/`, `/percentage/`, `/salary/`, `/privacy/`를 확인합니다. 현재 Workers Builds의 Deploy command는 `npx wrangler deploy`이며, 빌드 단계는 필요하지 않습니다. 도메인 연결은 Cloudflare 대시보드의 Worker **Settings → Domains & Routes**에서 관리합니다. 새 도구마다 도메인이나 Worker를 추가할 필요는 없습니다.
+브라우저에서 `/`, `/percentage/`, `/salary/`, `/severance/`, `/privacy/`를 확인합니다. 현재 Workers Builds의 Deploy command는 `npx wrangler deploy`이며, 빌드 단계는 필요하지 않습니다. 도메인 연결은 Cloudflare 대시보드의 Worker **Settings → Domains & Routes**에서 관리합니다. 새 도구마다 도메인이나 Worker를 추가할 필요는 없습니다.
 
 ## 2027년 실수령액 추정 기준
 
 `public/salary/salary.js`는 월급(기본)·연봉, 비과세액, 본인 포함 부양가족수, 8~20세 자녀수를 입력받아 2027년 상반기 보험료 기준 월 실수령액을 추정합니다. 기본 비과세액은 월 20만원 또는 연 240만원이고, 퇴직금은 제외합니다. 비교표는 입력값과 무관하게 기본 조건을 유지합니다. 소득세는 2026년 2월 개정 간이세액표의 가족 1~11명 열과 1,000만원 초과 산식을 `withholding-2026.js`에 반영했습니다. 2027년 간이세액표가 개정되면 교체해야 합니다. 2027년 7월 국민연금 기준소득월액 상한과 고용보험료율의 변경 여부도 확정 후 확인해야 합니다. 실제 급여는 비과세 항목의 보험료 적용, 원천징수 선택, 연말정산 등에 따라 달라집니다.
 
 입력·결과 항목은 [네이버 실수령액 계산기](https://search.naver.com/search.naver?query=%EC%8B%A4%EC%88%98%EB%A0%B9%EC%95%A1%20%EA%B3%84%EC%82%B0%EA%B8%B0)를 참고했습니다. 네이버의 현행 연도 계산값과 이 사이트의 2027년 추정값은 다를 수 있습니다.
+
+## 퇴직금 계산 기준
+
+`public/severance/severance.js`는 [고용노동부 퇴직금 계산기](https://www.moel.go.kr/retirementpayCal.do)의 식(1일 평균임금 × 30일 × 재직일수 ÷ 365)을 따릅니다. 입력받은 마지막 근무일의 다음 날을 퇴직일로 보고, 퇴직일 전 3개월의 실제 날짜 수로 평균임금을 구합니다. 1일 평균임금은 고용노동부 예시와 같이 전 단위로 올리고 퇴직금은 원 미만을 버립니다. 퇴직소득세는 [국세청 안내](https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=6442&cntntsId=7880)의 근속연수공제·환산급여공제와 2023년 이후 기본세율을 적용하고 10원 미만을 버립니다. 세법이 바뀌면 `serviceDeduction`, `convertedDeductions`, `taxBands`를 고칩니다. DC형 퇴직연금, 중간정산, 평균임금 산정 제외 기간은 계산하지 않습니다.
 
 ## AdSense 적용 준비
 

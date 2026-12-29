@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="google-adsense-account" content="ca-pub-7500358538136546">
+    <meta name="description" content="입사일과 마지막 근무일, 월 급여를 입력해 예상 퇴직금과 퇴직소득세, 세금을 뺀 금액을 계산합니다. 계산식과 예시도 설명합니다.">
+    <title>퇴직금 계산기</title>
+    <link rel="canonical" href="https://monayo.app/severance/">
+    <link rel="stylesheet" href="/styles.css">
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7500358538136546" crossorigin="anonymous"></script>
+    <script type="module" src="/severance/severance.js"></script>
+  </head>
+  <body>
+    <main class="container">
+      <nav class="site-nav" aria-label="도구 메뉴"><a href="/">도구 목록</a></nav>
+      <header class="site-header">
+        <h1>퇴직금 계산기</h1>
+        <p>퇴직금과 퇴직소득세를 뺀 예상 금액을 계산합니다. 입력한 값은 브라우저에서만 처리됩니다.</p>
+      </header>
+
+      <section class="card" aria-labelledby="estimate-title">
+        <h2 id="estimate-title">내 퇴직금 계산</h2>
+        <form id="severance-form" class="salary-form">
+          <label>입사일 <input name="start" type="date" min="1950-01-01" max="2099-12-31" required></label>
+          <label>마지막 근무일 <input name="lastDay" type="date" min="1950-01-01" max="2099-12-31" required></label>
+          <label>최근 3개월 평균 월 급여 (세전, 원) <input name="monthly" type="number" inputmode="numeric" min="1" max="200000000" step="1" placeholder="예: 3000000" aria-describedby="monthly-preview" required><small id="monthly-preview" class="amount-preview">식대 등 회사가 준 임금을 모두 더한 금액</small></label>
+          <label>1년 동안 받은 상여금 (원) <input name="bonus" type="number" inputmode="numeric" min="0" max="2400000000" step="1" placeholder="없으면 비워 두세요" aria-describedby="bonus-hint"><small id="bonus-hint" class="amount-preview">퇴직 전 1년 동안의 합계</small></label>
+          <label>1년 치 연차수당 (원) <input name="leavePay" type="number" inputmode="numeric" min="0" max="2400000000" step="1" placeholder="없으면 비워 두세요" aria-describedby="leave-hint"><small id="leave-hint" class="amount-preview">퇴직 때문에 새로 받는 수당은 제외</small></label>
+          <label>1일 통상임금 (원) <input name="ordinaryDaily" type="number" inputmode="numeric" min="0" max="10000000" step="1" placeholder="모르면 비워 두세요" aria-describedby="ordinary-hint"><small id="ordinary-hint" class="amount-preview">평균임금보다 크면 이 금액으로 계산</small></label>
+          <div class="salary-actions"><button type="submit">계산하기</button><button type="reset" class="secondary-button">초기화</button></div>
+        </form>
+        <p id="severance-error" class="form-error" role="alert" hidden></p>
+        <div class="salary-summary" aria-live="polite" hidden>
+          <p>세금을 뺀 예상 금액 <strong id="severance-net">-</strong></p>
+          <dl>
+            <div><dt>예상 퇴직금 (세전)</dt><dd id="severance-gross">-</dd></div>
+            <div><dt>퇴직소득세</dt><dd id="severance-tax">-</dd></div>
+            <div><dt>지방소득세</dt><dd id="severance-local-tax">-</dd></div>
+            <div><dt>1일 평균임금</dt><dd id="severance-daily">-</dd></div>
+            <div><dt>재직일수</dt><dd id="severance-days">-</dd></div>
+            <div><dt>세금 계산에 쓴 근속연수</dt><dd id="severance-years">-</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="table-title">
+        <h2 id="table-title">월 급여 300만원의 근속연수별 퇴직금</h2>
+        <p class="hint">상여금과 연차수당이 없고, 퇴직 전 3개월이 92일, 1년이 365일일 때의 예상액입니다. 위 입력값과는 별개입니다.</p>
+        <table class="salary-table severance-table">
+          <thead><tr><th scope="col">근속</th><th scope="col">퇴직금</th><th scope="col">세금</th><th scope="col">세후</th></tr></thead>
+          <tbody id="severance-table-body"></tbody>
+        </table>
+      </section>
+
+      <section class="guide" aria-labelledby="who-title">
+        <h2 id="who-title">누가 퇴직금을 받나요?</h2>
+        <p>한 회사에서 계속 일한 기간이 1년 이상이고, 4주 평균으로 일주일에 15시간 이상 일했다면 받을 수 있습니다. 정규직뿐 아니라 계약직과 아르바이트도 조건을 채우면 대상입니다. 회사는 원칙적으로 퇴직한 날부터 14일 안에 지급해야 합니다.</p>
+        <h2>계산 방법</h2>
+        <p><strong>퇴직금 = 1일 평균임금 × 30일 × 재직일수 ÷ 365</strong></p>
+        <ul>
+          <li><strong>1일 평균임금:</strong> 퇴직일 전 3개월 동안 받은 임금을 그 기간의 날짜 수로 나눈 금액입니다. 1년 치 상여금과 연차수당은 3개월분인 12분의 3만 더합니다.</li>
+          <li><strong>퇴직일:</strong> 마지막으로 일한 날의 다음 날입니다. 이 계산기는 마지막 근무일을 입력하면 자동으로 하루를 더합니다.</li>
+          <li><strong>통상임금:</strong> 1일 통상임금이 1일 평균임금보다 크면 통상임금으로 계산합니다.</li>
+        </ul>
+        <h2>계산 예시</h2>
+        <p>2022년 1월 1일에 입사해 2026년 12월 31일까지 일하고, 월 급여가 300만원이며 상여금과 연차수당이 없는 경우입니다.</p>
+        <ul>
+          <li>3개월 임금 900만원을 92일로 나누면 1일 평균임금은 97,826.09원입니다.</li>
+          <li>재직일수는 1,826일이고, 퇴직금은 14,681,954원입니다.</li>
+          <li>퇴직소득세 152,360원과 지방소득세 15,230원을 빼면 14,514,364원입니다.</li>
+        </ul>
+        <h2>퇴직소득세는 어떻게 정해지나요?</h2>
+        <p>퇴직금은 오래 일해서 한꺼번에 받는 돈이라 월급과 따로 세금을 매깁니다. 근속연수에 따른 금액을 먼저 빼고, 남은 금액을 1년 치로 바꿔 세율을 적용한 뒤 다시 근속연수만큼 곱합니다. 그래서 퇴직금이 같아도 오래 일했을수록 세금이 적습니다. 근속연수는 1년이 안 되는 기간도 1년으로 셉니다.</p>
+        <p>퇴직금을 개인형 퇴직연금(IRP) 계좌로 받으면 세금을 바로 떼지 않고, 나중에 찾을 때 냅니다.</p>
+        <h2>실제 금액과 다를 수 있는 경우</h2>
+        <ul>
+          <li>확정기여형(DC형) 퇴직연금은 회사가 넣은 부담금과 운용 결과로 금액이 정해져 이 계산식과 다릅니다.</li>
+          <li>육아휴직이나 휴업, 수습 기간이 퇴직 전 3개월에 들어 있으면 평균임금을 구하는 기간이 달라집니다.</li>
+          <li>퇴직금을 중간에 정산했거나 회사 규정이 법보다 유리하면 결과가 달라집니다.</li>
+          <li>원 단위를 처리하는 방법에 따라 적은 금액의 차이가 날 수 있습니다.</li>
+        </ul>
+        <p>국세청이 안내하는 공제액과 2023년 이후 기본세율을 적용했습니다. 세법이 바뀌면 결과도 달라질 수 있으니 퇴직 전에 회사나 아래 기관에서 확인하세요.</p>
+        <p>기준 확인: <a href="https://www.moel.go.kr/retirementpayCal.do">고용노동부 퇴직금 계산기</a>, <a href="https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=6442&amp;cntntsId=7880">국세청 퇴직소득 세액 계산</a>, <a href="https://www.law.go.kr/법령/근로자퇴직급여보장법">근로자퇴직급여 보장법</a></p>
+      </section>
+    </main>
+    <footer class="site-footer"><a href="/privacy/">개인정보 처리 안내</a></footer>
+  </body>
+</html>

@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { estimateMonthlySalary } from '../public/salary/salary.js';
 
 const origin = 'https://monayo.app';
-const paths = ['/', '/percentage/', '/salary/', '/privacy/'];
+const paths = ['/', '/percentage/', '/salary/', '/severance/', '/privacy/'];
 
 test('공개 페이지와 사이트맵 경로가 일치한다', async () => {
   const sitemap = await readFile(new URL('../public/sitemap.xml', import.meta.url), 'utf8');
@@ -24,6 +24,7 @@ test('도구 목록과 계산기 리소스가 새 경로를 가리킨다', async
   const salary = await readFile(new URL('../public/salary/index.html', import.meta.url), 'utf8');
   assert.ok(home.includes('href="/percentage/"'));
   assert.ok(home.includes('href="/salary/"'));
+  assert.ok(home.includes('>퇴직금 계산기</a></h3>'));
   assert.ok(home.indexOf('href="/salary/"') < home.indexOf('href="/percentage/"'));
   assert.ok(home.includes('>실수령액 계산기</a>'));
   assert.ok(calculator.includes('src="/percentage/percentage.js"'));
