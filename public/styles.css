@@ -52,6 +52,7 @@ output { display: block; min-height: 1.5em; font-size: 1.2rem; font-weight: 700;
 .salary-summary strong { display: block; margin-top: .25rem; color: #1262aa; font-size: clamp(1.6rem, 5vw, 2.2rem); font-variant-numeric: tabular-nums; }
 .salary-summary dl { margin: 0; }
 .salary-summary dl div { display: flex; justify-content: space-between; gap: 1rem; padding: .55rem 0; border-bottom: 1px solid #edf1f4; }
+.salary-summary [hidden] { display: none; }
 .salary-summary dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
 .salary-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .salary-table th, .salary-table td { padding: .7rem .5rem; border-bottom: 1px solid #dce4eb; }
