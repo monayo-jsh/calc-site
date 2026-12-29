@@ -12,9 +12,10 @@ Cloudflare Workers Static Assets로 배포하는 정적 도구 모음입니다. 
 | `/severance/` | `public/severance/index.html` | 퇴직금과 퇴직소득세 예상액 |
 | `/annual-leave/` | `public/annual-leave/index.html` | 미사용 연차수당과 연차 일수 |
 | `/loan/` | `public/loan/index.html` | 대출 상환액과 총이자, 회차별 상환표 |
+| `/about/` | `public/about/index.html` | 사이트 소개와 문의처 |
 | `/privacy/` | `public/privacy/index.html` | 개인정보 처리 안내 |
 
-도구를 추가할 때 `public/<도구 경로>/index.html`을 만들고, 필요한 JS와 CSS도 해당 디렉터리 또는 `public/`에 둡니다. 이어서 도구 목록 링크, 각 페이지의 canonical URL, `public/sitemap.xml`을 갱신합니다. Cloudflare Static Assets는 디렉터리의 `index.html`을 `/경로/`로 제공합니다. 공유 스타일은 `public/styles.css`에 둡니다.
+도구를 추가할 때 `public/<도구 경로>/index.html`을 만들고, 필요한 JS와 CSS도 해당 디렉터리 또는 `public/`에 둡니다. 이어서 모든 페이지의 위쪽 메뉴와 도구 목록·소개 페이지의 링크, 각 페이지의 canonical URL, `public/sitemap.xml`을 갱신합니다. Cloudflare Static Assets는 디렉터리의 `index.html`을 `/경로/`로 제공합니다. 공유 스타일은 `public/styles.css`에 둡니다.
 
 ## 로컬 확인과 배포
 
@@ -23,7 +24,7 @@ npm run check
 npx wrangler dev
 ```
 
-브라우저에서 `/`, `/percentage/`, `/salary/`, `/severance/`, `/annual-leave/`, `/loan/`, `/privacy/`를 확인합니다. 현재 Workers Builds의 Deploy command는 `npx wrangler deploy`이며, 빌드 단계는 필요하지 않습니다. 도메인 연결은 Cloudflare 대시보드의 Worker **Settings → Domains & Routes**에서 관리합니다. 새 도구마다 도메인이나 Worker를 추가할 필요는 없습니다.
+브라우저에서 `/`, `/percentage/`, `/salary/`, `/severance/`, `/annual-leave/`, `/loan/`, `/about/`, `/privacy/`를 확인합니다. 현재 Workers Builds의 Deploy command는 `npx wrangler deploy`이며, 빌드 단계는 필요하지 않습니다. 도메인 연결은 Cloudflare 대시보드의 Worker **Settings → Domains & Routes**에서 관리합니다. 새 도구마다 도메인이나 Worker를 추가할 필요는 없습니다.
 
 ## 2027년 실수령액 추정 기준
 

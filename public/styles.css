@@ -5,9 +5,12 @@ a { text-decoration: none; }
 a:hover { color: #0d4b83; }
 a:focus-visible { outline: 3px solid #8ac5ff; outline-offset: 2px; }
 .container { width: min(100% - 2rem, 720px); margin: 3rem auto; }
-.site-nav { display: flex; justify-content: flex-end; margin-bottom: 1.25rem; }
-.site-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: .5rem .9rem; border: 1px solid #dce4eb; border-radius: 8px; background: #fff; color: #1262aa; font-weight: 700; }
-.site-nav a:hover { border-color: #1262aa; }
+.site-nav { display: flex; flex-wrap: wrap; align-items: center; column-gap: .25rem; margin-bottom: 2rem; padding-bottom: .5rem; border-bottom: 1px solid #dce4eb; }
+.site-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .6rem; border-radius: 8px; color: #3c4a58; font-weight: 600; white-space: nowrap; }
+.site-nav .site-name { margin-right: auto; padding-left: 0; color: #17212b; font-weight: 800; }
+.site-nav a:hover { background: #e9eff4; }
+.site-nav .site-name:hover { background: none; }
+.site-nav a[aria-current="page"]:not(.site-name) { background: #e3eef8; color: #1262aa; }
 .site-header { margin-bottom: 2rem; }
 .site-header p { line-height: 1.6; color: #4a5968; }
 h1 { font-size: clamp(2rem, 5vw, 3rem); margin: .3rem 0; }
@@ -33,7 +36,7 @@ output { display: block; min-height: 1.5em; font-size: 1.2rem; font-weight: 700;
 .guide ul { padding-left: 1.25rem; }
 .guide li + li { margin-top: .5rem; }
 .guide p, .guide li, .guide h2, .guide h3 { word-break: keep-all; overflow-wrap: anywhere; }
-.site-footer { width: min(100% - 2rem, 720px); margin: 0 auto 2rem; display: flex; gap: 1.5rem; }
+.site-footer { width: min(100% - 2rem, 720px); margin: 0 auto 2rem; padding-top: 1rem; border-top: 1px solid #dce4eb; display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
 .site-footer a { color: #1262aa; }
 .site-nav a:hover, .site-footer a:hover, .card a:hover { color: #0d4b83; }
 .salary-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -74,7 +77,10 @@ output { display: block; min-height: 1.5em; font-size: 1.2rem; font-weight: 700;
   .severance-table { font-size: .85rem; }
   .severance-table th, .severance-table td { padding-inline: .25rem; }
   .container { margin: 1.25rem auto; }
-  .site-nav { margin-bottom: .75rem; }
+  .site-nav { margin-bottom: 1.25rem; }
+  .site-nav a { padding: 0 .45rem; font-size: .95rem; }
+  .site-nav .site-name { width: 100%; }
+  .site-nav .site-name + a { margin-left: -.45rem; }
   .card { margin: 1rem 0; padding: 1rem; }
   form { grid-template-columns: 1fr; gap: .75rem; }
   form button { width: 100%; }

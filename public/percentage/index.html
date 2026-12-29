@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="google-adsense-account" content="ca-pub-7500358538136546">
-    <meta name="description" content="금액이나 수량의 비율과 증감률을 빠르게 계산하는 무료 퍼센트 계산기입니다.">
+    <meta name="description" content="일부가 전체의 몇 퍼센트인지, 어떤 값의 몇 퍼센트는 얼마인지, 얼마나 늘거나 줄었는지 계산합니다. 할인 전 가격과 부가세 계산 방법도 예시로 설명합니다.">
     <title>퍼센트 계산기</title>
     <link rel="canonical" href="https://monayo.app/percentage/">
     <link rel="stylesheet" href="/styles.css">
@@ -13,10 +13,17 @@
   </head>
   <body>
     <main class="container">
-      <nav class="site-nav" aria-label="도구 메뉴"><a href="/">도구 목록</a></nav>
+      <nav class="site-nav" aria-label="도구 메뉴">
+        <a class="site-name" href="/">온라인 도구</a>
+        <a href="/salary/">실수령액</a>
+        <a href="/severance/">퇴직금</a>
+        <a href="/annual-leave/">연차수당</a>
+        <a href="/loan/">대출 이자</a>
+        <a href="/percentage/" aria-current="page">퍼센트</a>
+      </nav>
       <header class="site-header">
         <h1>퍼센트 계산기</h1>
-        <p>비율과 증감률을 계산할 수 있습니다. 입력한 값은 브라우저에서만 처리됩니다.</p>
+        <p>비율과 몇 퍼센트에 해당하는 값, 증감률을 계산합니다. 입력한 값은 브라우저에서만 처리됩니다.</p>
       </header>
 
       <section class="card" aria-labelledby="ratio-title">
@@ -28,6 +35,17 @@
           <button type="submit">비율 계산</button>
         </form>
         <output id="ratio-result" for="ratio-form" aria-live="polite"></output>
+      </section>
+
+      <section class="card" aria-labelledby="portion-title">
+        <h2 id="portion-title">어떤 값의 몇 퍼센트는 얼마인가요?</h2>
+        <p class="hint">예: 35,000원의 20%는 7,000원입니다. 할인하거나 올린 뒤의 값도 함께 보여줍니다.</p>
+        <form id="portion-form">
+          <label>기준 값 <input name="base" type="number" inputmode="decimal" step="any" required></label>
+          <label>퍼센트 (%) <input name="percent" type="number" inputmode="decimal" step="any" required></label>
+          <button type="submit">값 계산</button>
+        </form>
+        <output id="portion-result" for="portion-form" aria-live="polite"></output>
       </section>
 
       <section class="card" aria-labelledby="change-title">
@@ -43,9 +61,26 @@
 
       <section class="guide" aria-labelledby="guide-title">
         <h2 id="guide-title">계산 방법</h2>
-        <p>비율은 일부 ÷ 전체 × 100으로 계산합니다. 증감률은 (현재 값 − 이전 값) ÷ 이전 값 × 100으로 계산합니다. 분모가 0이면 비율을 정의할 수 없습니다.</p>
+        <p>퍼센트는 기준이 되는 값을 100으로 놓았을 때의 크기입니다. 무엇을 기준으로 삼는지만 정하면 아래 세 식으로 대부분 계산할 수 있습니다.</p>
+        <ul>
+          <li><strong>비율:</strong> 일부 ÷ 전체 × 100. 200명 중 30명이면 30 ÷ 200 × 100 = 15%입니다.</li>
+          <li><strong>몇 퍼센트에 해당하는 값:</strong> 기준 값 × 퍼센트 ÷ 100. 35,000원의 20%는 7,000원입니다.</li>
+          <li><strong>증감률:</strong> (현재 값 − 이전 값) ÷ 이전 값 × 100. 80이 100이 되면 25% 증가, 100이 80이 되면 20% 감소입니다.</li>
+        </ul>
+        <p>전체나 이전 값이 0이면 나눌 수 없어 비율과 증감률을 구할 수 없습니다. 이전 값이 적자처럼 음수일 때도 증감률은 의미가 없으니 금액의 차이로 비교하는 편이 좋습니다.</p>
+        <h2>할인 가격과 할인 전 가격</h2>
+        <p>35,000원짜리 물건을 20% 할인하면 7,000원이 빠져 28,000원입니다. 반대로 20% 할인된 가격이 28,000원일 때 원래 가격을 알려면 28,000원에 20%를 더하면 안 됩니다. 더하면 33,600원이 되어 원래 가격과 다릅니다.</p>
+        <p><strong>할인 전 가격 = 할인된 가격 ÷ (1 − 할인율 ÷ 100)</strong></p>
+        <p>28,000원을 0.8로 나누면 원래 가격인 35,000원이 나옵니다. 할인은 원래 가격의 20%를 뺀 것이라, 줄어든 가격의 20%와는 크기가 다르기 때문입니다.</p>
+        <h2>부가세 10%를 더하거나 뺄 때</h2>
+        <p>공급가액이 100,000원이면 부가세 10%는 10,000원이고 합계는 110,000원입니다. 합계에서 부가세를 떼어 낼 때는 10%를 빼지 않고 1.1로 나눕니다. 110,000원의 10%를 빼면 99,000원이 되지만, 1.1로 나누면 올바른 공급가액 100,000원이 나옵니다.</p>
+        <h2>퍼센트끼리 평균을 내도 되나요?</h2>
+        <p>기준이 되는 수가 다르면 안 됩니다. 10명 중 9명이 합격한 반은 90%, 40명 중 20명이 합격한 반은 50%입니다. 두 퍼센트의 평균은 70%지만, 전체로는 50명 중 29명이 합격했으므로 실제 합격률은 58%입니다. 퍼센트를 합칠 때는 사람 수나 금액부터 더한 뒤 다시 나누세요.</p>
+        <h2>결과 표시</h2>
+        <p>결과는 소수점 셋째 자리에서 반올림해 둘째 자리까지 보여줍니다. 3분의 1처럼 나누어떨어지지 않는 값은 33.33%로 표시됩니다.</p>
+        <p>대출 금리로 이자를 구하려면 <a href="/loan/">대출 이자 계산기</a>를, 급여에서 빠지는 금액이 궁금하면 <a href="/salary/">실수령액 계산기</a>를 이용하세요.</p>
       </section>
     </main>
-    <footer class="site-footer"><a href="/privacy/">개인정보 처리 안내</a></footer>
+    <footer class="site-footer"><a href="/about/">사이트 소개와 문의</a><a href="/privacy/">개인정보 처리 안내</a></footer>
   </body>
 </html>

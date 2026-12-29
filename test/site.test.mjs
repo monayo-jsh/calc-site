@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { estimateMonthlySalary } from '../public/salary/salary.js';
 
 const origin = 'https://monayo.app';
-const paths = ['/', '/percentage/', '/salary/', '/severance/', '/annual-leave/', '/loan/', '/privacy/'];
+const paths = ['/', '/percentage/', '/salary/', '/severance/', '/annual-leave/', '/loan/', '/about/', '/privacy/'];
 
 test('공개 페이지와 사이트맵 경로가 일치한다', async () => {
   const sitemap = await readFile(new URL('../public/sitemap.xml', import.meta.url), 'utf8');
@@ -30,9 +30,38 @@ test('도구 목록과 계산기 리소스가 새 경로를 가리킨다', async
   assert.ok(home.indexOf('href="/salary/"') < home.indexOf('href="/percentage/"'));
   assert.ok(home.includes('>실수령액 계산기</a>'));
   assert.ok(calculator.includes('src="/percentage/percentage.js"'));
-  assert.ok(calculator.includes('<nav class="site-nav" aria-label="도구 메뉴"><a href="/">도구 목록</a></nav>'));
   assert.ok(!calculator.includes('>tools.monayo.app</a>'));
   assert.ok(salary.includes('name="period" type="radio" value="annual" checked'));
+});
+
+test('모든 페이지가 같은 메뉴와 아래쪽 링크를 쓰고 현재 페이지를 표시한다', async () => {
+  const parts = await Promise.all(paths.map(async (path) => {
+    const html = await readFile(new URL(`../public${path}index.html`, import.meta.url), 'utf8');
+    const block = `${html.match(/<nav class="site-nav"[\s\S]*?<\/nav>/)[0]}${html.match(/<footer[\s\S]*?<\/footer>/)[0]}`;
+    assert.deepEqual([...block.matchAll(/href="([^"]+)" aria-current="page"/g)].map(([, href]) => href), [path]);
+    return block.replace(' aria-current="page"', '');
+  }));
+  assert.equal(new Set(parts).size, 1);
+  for (const path of paths) assert.ok(parts[0].includes(`href="${path}"`), path);
+});
+
+test('실수령액 본문의 예시가 계산기 결과와 같다', async () => {
+  const html = await readFile(new URL('../public/salary/index.html', import.meta.url), 'utf8');
+  const won = (amount) => `${new Intl.NumberFormat('ko-KR').format(amount)}원`;
+  const now = estimateMonthlySalary(50_000_000);
+  const before = estimateMonthlySalary(45_000_000);
+  const insurance = now.pension + now.health + now.care + now.employment;
+  for (const text of [
+    `월 세전 급여 ${won(now.gross)}에서 ${won(now.gross - now.net)}을 떼고 ${won(now.net)}을 받습니다`,
+    `4대 보험료 ${won(insurance)}`, `국민연금 ${won(now.pension)}, 건강보험 ${won(now.health)}, 장기요양보험 ${won(now.care)}, 고용보험 ${won(now.employment)}`,
+    `세금 ${won(now.incomeTax + now.localTax)}`, `근로소득세 ${won(now.incomeTax)}, 지방소득세 ${won(now.localTax)}`,
+    `${won(now.gross - before.gross)} 늘지만 실수령액은 ${won(now.net - before.net)} 늘어납니다`,
+    `퇴직금을 포함해 5,200만원이면 13으로 나눈 ${52_000_000 / 13 / 10_000}만원이 월 급여`,
+    ...[[30_000_000, '3,000만원은'], [50_000_000, '5,000만원은'], [100_000_000, '1억원은']].map(([pay, name]) => {
+      const { gross, net } = estimateMonthlySalary(pay);
+      return `${name} 약 ${(net / gross * 100).toFixed(1)}%`;
+    }),
+  ]) assert.ok(html.includes(text), text);
 });
 
 test('메인의 연봉 예시가 계산기 결과와 같다', async () => {
