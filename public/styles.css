@@ -27,7 +27,12 @@ form button { grid-column: 1 / -1; justify-self: start; }
 button:hover { background: #0d4b83; }
 output { display: block; min-height: 1.5em; font-size: 1.2rem; font-weight: 700; }
 .guide { padding: .5rem 0; }
-.guide h2 { margin-top: 1.5rem; }
+.guide h2 { margin-top: 1.5rem; color: #17212b; }
+.guide h3 { margin-top: 1.25rem; font-size: 1.05rem; color: #17212b; }
+.guide a { color: #1262aa; text-decoration: underline; text-underline-offset: .2em; }
+.guide ul { padding-left: 1.25rem; }
+.guide li + li { margin-top: .5rem; }
+.guide p, .guide li, .guide h2, .guide h3 { word-break: keep-all; overflow-wrap: anywhere; }
 .site-footer { width: min(100% - 2rem, 720px); margin: 0 auto 2rem; display: flex; gap: 1.5rem; }
 .site-footer a { color: #1262aa; }
 .site-nav a:hover, .site-footer a:hover, .card a:hover { color: #0d4b83; }
@@ -50,9 +55,11 @@ output { display: block; min-height: 1.5em; font-size: 1.2rem; font-weight: 700;
 .salary-summary dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
 .salary-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .salary-table th, .salary-table td { padding: .7rem .5rem; border-bottom: 1px solid #dce4eb; }
+.salary-table caption { padding-bottom: .5rem; font-size: .9rem; text-align: left; }
+.salary-table tfoot { color: #1262aa; font-weight: 700; }
 .salary-table thead { background: #f4f7fa; }
 .salary-table th { text-align: left; }
-.salary-table td { text-align: right; }
+.salary-table td, .salary-table thead th:last-child { text-align: right; }
 @media (max-width: 600px) {
   .container { margin: 1.25rem auto; }
   .site-nav { margin-bottom: .75rem; }
