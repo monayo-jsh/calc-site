@@ -8,6 +8,7 @@ Cloudflare Workers Static Assets로 배포하는 정적 도구 모음입니다. 
 | --- | --- | --- |
 | `/` | `public/index.html` | 도구 목록 |
 | `/percentage/` | `public/percentage/index.html` | 퍼센트 계산기 |
+| `/salary-2027/` | `public/salary-2027/index.html` | 2027년 연봉별 예상 실수령액 |
 | `/privacy/` | `public/privacy/index.html` | 개인정보 처리 안내 |
 
 도구를 추가할 때 `public/<도구 경로>/index.html`을 만들고, 필요한 JS와 CSS도 해당 디렉터리 또는 `public/`에 둡니다. 이어서 도구 목록 링크, 각 페이지의 canonical URL, `public/sitemap.xml`을 갱신합니다. Cloudflare Static Assets는 디렉터리의 `index.html`을 `/경로/`로 제공합니다. 공유 스타일은 `public/styles.css`에 둡니다.
@@ -19,7 +20,11 @@ npm run check
 npx wrangler dev
 ```
 
-브라우저에서 `/`, `/percentage/`, `/privacy/`를 확인합니다. 현재 Workers Builds의 Deploy command는 `npx wrangler deploy`이며, 빌드 단계는 필요하지 않습니다. 도메인 연결은 Cloudflare 대시보드의 Worker **Settings → Domains & Routes**에서 관리합니다. 새 도구마다 도메인이나 Worker를 추가할 필요는 없습니다.
+브라우저에서 `/`, `/percentage/`, `/salary-2027/`, `/privacy/`를 확인합니다. 현재 Workers Builds의 Deploy command는 `npx wrangler deploy`이며, 빌드 단계는 필요하지 않습니다. 도메인 연결은 Cloudflare 대시보드의 Worker **Settings → Domains & Routes**에서 관리합니다. 새 도구마다 도메인이나 Worker를 추가할 필요는 없습니다.
+
+## 2027년 실수령액 추정 기준
+
+`public/salary-2027/salary.js`는 월 비과세 식대 20만원, 본인 1명, 퇴직금 제외, 2027년 상반기 보험료 기준으로 월 실수령액을 추정합니다. 소득세는 2026년 2월 개정 간이세액표 중 공제대상가족 1명 열을 `withholding-2026.js`에 옮겨 사용합니다. 2027년 간이세액표가 개정되면 교체해야 합니다. 2027년 7월 국민연금 기준소득월액 상한과 고용보험료율의 변경 여부도 확정 후 확인해야 합니다. 실제 급여는 회사의 비과세 항목, 공제대상가족, 원천징수 선택, 연말정산 등에 따라 달라집니다.
 
 ## AdSense 적용 준비
 

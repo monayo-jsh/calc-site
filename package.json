@@ -3,6 +3,6 @@
   "type": "module",
   "scripts": {
     "test": "node --test",
-    "check": "node --check public/percentage/percentage.js && node --test"
+    "check": "node --check public/percentage/percentage.js && node --check public/salary-2027/salary.js && node --test"
   }
 }

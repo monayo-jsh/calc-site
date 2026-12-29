@@ -31,10 +31,25 @@ output { display: block; min-height: 1.5em; font-size: 1.2rem; font-weight: 700;
 .site-footer { width: min(100% - 2rem, 720px); margin: 0 auto 2rem; display: flex; gap: 1.5rem; }
 .site-footer a { color: #1262aa; }
 .site-nav a:hover, .site-footer a:hover, .card a:hover { color: #0d4b83; }
+.salary-form { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+.salary-form button { grid-column: auto; }
+.salary-summary { border-top: 1px solid #dce4eb; padding-top: 1rem; }
+.salary-summary p { margin: 0 0 1rem; color: #4a5968; }
+.salary-summary strong { display: block; margin-top: .25rem; color: #1262aa; font-size: clamp(1.6rem, 5vw, 2.2rem); font-variant-numeric: tabular-nums; }
+.salary-summary dl { margin: 0; }
+.salary-summary dl div { display: flex; justify-content: space-between; gap: 1rem; padding: .55rem 0; border-bottom: 1px solid #edf1f4; }
+.salary-summary dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.salary-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.salary-table th, .salary-table td { padding: .7rem .5rem; border-bottom: 1px solid #dce4eb; }
+.salary-table thead { background: #f4f7fa; }
+.salary-table th { text-align: left; }
+.salary-table td { text-align: right; }
 @media (max-width: 600px) {
   .container { margin: 1.25rem auto; }
   .site-nav { margin-bottom: .75rem; }
   .card { margin: 1rem 0; padding: 1rem; }
   form { grid-template-columns: 1fr; gap: .75rem; }
   form button { width: 100%; }
+  .salary-form { grid-template-columns: 1fr; }
+  .salary-form button { grid-column: 1; }
 }
