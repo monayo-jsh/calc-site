@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { estimateMonthlySalary } from '../public/salary/salary.js';
 
 const origin = 'https://monayo.app';
-const paths = ['/', '/percentage/', '/salary/', '/severance/', '/annual-leave/', '/loan/', '/about/', '/privacy/'];
+const paths = ['/', '/percentage/', '/salary/', '/severance/', '/annual-leave/', '/weekly-holiday-pay/', '/loan/', '/about/', '/privacy/'];
 
 test('공개 페이지와 사이트맵 경로가 일치한다', async () => {
   const sitemap = await readFile(new URL('../public/sitemap.xml', import.meta.url), 'utf8');
@@ -36,6 +36,7 @@ test('도구 목록과 계산기 리소스가 새 경로를 가리킨다', async
   assert.ok(home.includes('href="/salary/"'));
   assert.ok(home.includes('>퇴직금 계산기</a></h3>'));
   assert.ok(home.includes('>연차수당 계산기</a></h3>'));
+  assert.ok(home.includes('>주휴수당 계산기</a></h3>'));
   assert.ok(home.includes('>대출 이자 계산기</a></h3>'));
   assert.ok(home.indexOf('href="/salary/"') < home.indexOf('href="/percentage/"'));
   assert.ok(home.includes('>실수령액 계산기</a>'));
@@ -52,7 +53,7 @@ test('모든 페이지가 같은 메뉴와 아래쪽 링크를 쓰고 현재 페
     return block.replace(' aria-current="page"', '');
   }));
   assert.equal(new Set(parts).size, 1);
-  assert.deepEqual([...parts[0].split('</nav>')[0].matchAll(/href="([^"]+)"/g)].map(([, href]) => href), ['/', '/salary/', '/loan/', '/severance/', '/annual-leave/', '/percentage/']);
+  assert.deepEqual([...parts[0].split('</nav>')[0].matchAll(/href="([^"]+)"/g)].map(([, href]) => href), ['/', '/salary/', '/loan/', '/severance/', '/annual-leave/', '/weekly-holiday-pay/', '/percentage/']);
   for (const path of paths) assert.ok(parts[0].includes(`href="${path}"`), path);
 });
 

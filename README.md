@@ -11,6 +11,7 @@ Cloudflare Workers Static Assets로 배포하는 정적 도구 모음입니다. 
 | `/salary/` | `public/salary/index.html` | 2027년 연봉별 예상 실수령액 |
 | `/severance/` | `public/severance/index.html` | 퇴직금과 퇴직소득세 예상액 |
 | `/annual-leave/` | `public/annual-leave/index.html` | 미사용 연차수당과 연차 일수 |
+| `/weekly-holiday-pay/` | `public/weekly-holiday-pay/index.html` | 시급제 주휴수당과 주급 |
 | `/loan/` | `public/loan/index.html` | 대출 상환액과 총이자, 회차별 상환표 |
 | `/about/` | `public/about/index.html` | 사이트 소개와 문의처 |
 | `/privacy/` | `public/privacy/index.html` | 개인정보 처리 안내 |
@@ -26,7 +27,7 @@ npm run check
 npx wrangler dev
 ```
 
-브라우저에서 `/`, `/percentage/`, `/salary/`, `/severance/`, `/annual-leave/`, `/loan/`, `/about/`, `/privacy/`를 확인합니다. 현재 Workers Builds의 Deploy command는 `npx wrangler deploy`이며, 빌드 단계는 필요하지 않습니다. 도메인 연결은 Cloudflare 대시보드의 Worker **Settings → Domains & Routes**에서 관리합니다. 새 도구마다 도메인이나 Worker를 추가할 필요는 없습니다.
+브라우저에서 `/`, `/percentage/`, `/salary/`, `/severance/`, `/annual-leave/`, `/weekly-holiday-pay/`, `/loan/`, `/about/`, `/privacy/`를 확인합니다. 현재 Workers Builds의 Deploy command는 `npx wrangler deploy`이며, 빌드 단계는 필요하지 않습니다. 도메인 연결은 Cloudflare 대시보드의 Worker **Settings → Domains & Routes**에서 관리합니다. 새 도구마다 도메인이나 Worker를 추가할 필요는 없습니다.
 
 ## 2027년 실수령액 추정 기준
 
@@ -41,6 +42,10 @@ npx wrangler dev
 ## 연차수당 계산 기준
 
 `public/annual-leave/annual-leave.js`는 월 통상임금 ÷ 209시간 × 8시간 × 남은 연차 일수로 계산하고 원 미만을 버립니다. 연차 일수는 [근로기준법](https://www.law.go.kr/법령/근로기준법) 제60조와 [고용노동부의 2021년 12월 행정해석](https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=13052)을 따라 1개월이나 1년을 채운 다음 날에도 재직 중일 때 생긴 것으로 봅니다. 입사일 기준이며 개근을 가정합니다. 회계연도 기준, 출근율 80% 미만, 주 40시간보다 짧은 근무는 계산하지 않습니다. 연차를 시간 단위로 나눠 쓰는 개정(법률 제21784호)은 2027년 6월 10일에 시행되므로, 그 뒤 본문의 안내 문장을 고칩니다.
+
+## 주휴수당 계산 기준
+
+`public/weekly-holiday-pay/weekly-holiday-pay.js`는 1주 소정근로시간 ÷ 5 × 시급으로 계산하고 원 미만을 버립니다. 15시간 미만은 0원이고 40시간까지만 받습니다. 하루 8시간을 넘는 시간은 소정근로시간이 아니므로(근로기준법 제2조제1항제8호·제50조) 빼고 입력하도록 안내합니다. 식은 [고용노동부 답변](https://www.moel.go.kr/minwon/fastcounsel/fastcounselView.do?inetDcssMngId=202207201029410171000)과 [대법원 2022다291153 판결](https://www.law.go.kr/LSW/precInfoP.do?precSeq=608507)을, 퇴직하는 주는 [2021년 8월 4일 행정해석](https://www.moel.go.kr/policy/policydata/view.do?bbs_seq=20210802167)을 따릅니다. 한 달 예상액은 365 ÷ 7 ÷ 12주를 곱하며 209시간으로 올리지 않습니다. 최저임금 `MINIMUM_WAGE`는 [2027년 고시](https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=19744) 값이므로 해마다 본문 예시와 함께 고칩니다. 주 6일 근무와 연장·야간·휴일근로수당은 계산하지 않습니다.
 
 ## 대출 이자 계산 기준
 
