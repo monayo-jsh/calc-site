@@ -27,16 +27,16 @@ test('2027년 상반기 기준 예상 실수령액을 계산한다', () => {
     pension: 140_000,
     health: 100_660,
     care: 13_990,
-    employment: 25_200,
+    employment: 28_000,
     incomeTax: 56_800,
     localTax: 5_680,
-    net: 2_657_670,
+    net: 2_654_870,
   });
-  assert.equal(estimateMonthlySalary(20_000_000).net, 1_511_186);
-  assert.equal(estimateMonthlySalary(50_000_000).net, 3_560_576);
+  assert.equal(estimateMonthlySalary(20_000_000).net, 1_509_716);
+  assert.equal(estimateMonthlySalary(50_000_000).net, 3_556_606);
   assert.equal(estimateMonthlySalary(100_000_000).pension, 329_500);
-  assert.equal(estimateMonthlySalary(100_000_000).net, 6_512_223);
-  assert.equal(estimateMonthlySalary(3_000_000, { period: 'monthly', taxFree: 200_000, dependents: 3, children: 1 }).net, 2_715_370);
+  assert.equal(estimateMonthlySalary(100_000_000).net, 6_504_083);
+  assert.equal(estimateMonthlySalary(3_000_000, { period: 'monthly', taxFree: 200_000, dependents: 3, children: 1 }).net, 2_712_570);
   assert.equal(estimateMonthlySalary(2_470_000, { period: 'monthly', taxFree: 200_000, dependents: 2, children: 1 }).incomeTax, 0);
   assert.equal(estimateMonthlySalary(36_000_000, { taxFree: 1 }).incomeTax, 73_060);
   assert.equal(estimateMonthlySalary(36_000_000, { taxFree: 1 }).pension, 149_950);
