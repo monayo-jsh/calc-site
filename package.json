@@ -3,6 +3,6 @@
   "type": "module",
   "scripts": {
     "test": "node --test",
-    "check": "node --check public/percentage/percentage.js && node --check public/salary/salary.js && node --check public/severance/severance.js && node --check public/annual-leave/annual-leave.js && node --check public/weekly-holiday-pay/weekly-holiday-pay.js && node --check public/loan/loan.js && node --test"
+    "check": "node --check public/percentage/percentage.js && node --check public/salary/salary.js && node --check public/severance/severance.js && node --check public/annual-leave/annual-leave.js && node --check public/weekly-holiday-pay/weekly-holiday-pay.js && node --check public/unemployment-benefit/unemployment-benefit.js && node --check public/loan/loan.js && node --test"
   }
 }

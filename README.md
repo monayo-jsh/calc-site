@@ -10,6 +10,7 @@ Cloudflare Workers Static Assets로 배포하는 정적 도구 모음입니다. 
 | `/percentage/` | `public/percentage/index.html` | 퍼센트 계산기 |
 | `/salary/` | `public/salary/index.html` | 2027년 연봉별 예상 실수령액 |
 | `/severance/` | `public/severance/index.html` | 퇴직금과 퇴직소득세 예상액 |
+| `/unemployment-benefit/` | `public/unemployment-benefit/index.html` | 실업급여 하루 금액과 지급일수, 총액 |
 | `/annual-leave/` | `public/annual-leave/index.html` | 미사용 연차수당과 연차 일수 |
 | `/weekly-holiday-pay/` | `public/weekly-holiday-pay/index.html` | 시급제 주휴수당과 주급 |
 | `/loan/` | `public/loan/index.html` | 대출 상환액과 총이자, 회차별 상환표 |
@@ -27,7 +28,7 @@ npm run check
 npx wrangler dev
 ```
 
-브라우저에서 `/`, `/percentage/`, `/salary/`, `/severance/`, `/annual-leave/`, `/weekly-holiday-pay/`, `/loan/`, `/about/`, `/privacy/`를 확인합니다. 현재 Workers Builds의 Deploy command는 `npx wrangler deploy`이며, 빌드 단계는 필요하지 않습니다. 도메인 연결은 Cloudflare 대시보드의 Worker **Settings → Domains & Routes**에서 관리합니다. 새 도구마다 도메인이나 Worker를 추가할 필요는 없습니다.
+브라우저에서 `/`, `/percentage/`, `/salary/`, `/severance/`, `/unemployment-benefit/`, `/annual-leave/`, `/weekly-holiday-pay/`, `/loan/`, `/about/`, `/privacy/`를 확인합니다. 현재 Workers Builds의 Deploy command는 `npx wrangler deploy`이며, 빌드 단계는 필요하지 않습니다. 도메인 연결은 Cloudflare 대시보드의 Worker **Settings → Domains & Routes**에서 관리합니다. 새 도구마다 도메인이나 Worker를 추가할 필요는 없습니다.
 
 ## 2027년 실수령액 추정 기준
 
@@ -38,6 +39,10 @@ npx wrangler dev
 ## 퇴직금 계산 기준
 
 `public/severance/severance.js`는 [고용노동부 퇴직금 계산기](https://www.moel.go.kr/retirementpayCal.do)의 식(1일 평균임금 × 30일 × 재직일수 ÷ 365)을 따릅니다. 입력받은 마지막 근무일의 다음 날을 퇴직일로 보고, 퇴직일 전 3개월의 실제 날짜 수로 평균임금을 구합니다. 1일 평균임금은 고용노동부 예시와 같이 전 단위로 올리고 퇴직금은 원 미만을 버립니다. 퇴직소득세는 [국세청 안내](https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=6442&cntntsId=7880)의 근속연수공제·환산급여공제와 2023년 이후 기본세율을 적용하고 10원 미만을 버립니다. 세법이 바뀌면 `serviceDeduction`, `convertedDeductions`, `taxBands`를 고칩니다. DC형 퇴직연금, 중간정산, 평균임금 산정 제외 기간은 계산하지 않습니다.
+
+## 실업급여 계산 기준
+
+`public/unemployment-benefit/unemployment-benefit.js`는 [고용보험법](https://www.law.go.kr/법령/고용보험법) 제45조·제46조에 따라 퇴직 전 3개월 평균임금과 통상임금(월 고정급 ÷ 209 × 8) 중 큰 금액의 60%를 구하고 상한액과 하한액을 적용합니다. 하한액은 최저임금 × 하루 근무시간 × 80%입니다. 상한액은 2026년 68,100원이고, 2027년부터는 [2026년 12월 29일 의결된 시행령](https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20490)에 따라 8시간 하한액의 103%입니다. 작성할 때 공포문이 없어 원 미만을 버린 70,534원으로 두었으니, 공포되면 시행령 제68조와 비교해 `LIMITS`를 고칩니다. 지급일수는 법 별표 1을 따릅니다. 마지막 근무일이 2026년이나 2027년일 때만 계산하며, 새해 최저임금이 고시되면 `LIMITS`에 추가합니다. 주 6일분 지급 개편안은 확정되면 반영하고, 2028년 1월 1일부터는 퇴직 전 1년 보수로 계산하도록 바꿔야 합니다. 고정급을 비우면 월급 전체를 고정급으로 봅니다. 주 15시간 미만 근로자의 통상임금, 일용근로자, 자영업자, 예술인, 노무제공자는 계산하지 않습니다.
 
 ## 연차수당 계산 기준
 

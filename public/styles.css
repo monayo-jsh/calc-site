@@ -22,9 +22,10 @@ h2, h3 { font-size: 1.25rem; margin: 0 0 .5rem; }
 .card p { line-height: 1.6; margin-bottom: 0; }
 form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 1.25rem 0; }
 label { display: grid; gap: .4rem; min-width: 0; font-weight: 600; }
-input, button { font: inherit; border-radius: 8px; min-height: 44px; }
-input { width: 100%; padding: .6rem; border: 1px solid #8795a3; }
-input:focus-visible, button:focus-visible { outline: 3px solid #8ac5ff; outline-offset: 2px; }
+input, select, button { font: inherit; border-radius: 8px; min-height: 44px; }
+input, select { width: 100%; padding: .6rem; border: 1px solid #8795a3; }
+select { background: #fff; color: inherit; }
+input:focus-visible, select:focus-visible, button:focus-visible { outline: 3px solid #8ac5ff; outline-offset: 2px; }
 button { padding: .6rem 1rem; border: 0; background: #1262aa; color: white; cursor: pointer; font-weight: 700; }
 form button { grid-column: 1 / -1; justify-self: start; }
 button:hover { background: #0d4b83; }
